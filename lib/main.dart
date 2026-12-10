@@ -14,20 +14,28 @@ Future<void> main() async {
 
   runApp(
     ProviderScope(
-      // Riverpod 3 retries failed providers automatically. That would hide
-      // the error state (a one-time debug failure would vanish on retry), so
-      // retrying is left to the user's Retry button.
-      retry: (retryCount, error) => null,
+      retry: noAutomaticRetry,
       overrides: appOverrides(
         preferences: SharedPreferencesAsync(),
         checkConnectivity: Connectivity().checkConnectivity,
       ),
-      child: EasyLocalization(
-        supportedLocales: AppLocales.supported,
-        fallbackLocale: AppLocales.fallback,
-        path: 'assets/translations',
-        child: const App(),
-      ),
+      child: localizedApp(),
     ),
+  );
+}
+
+/// Riverpod 3 retries failed providers automatically. That would hide the
+/// error state (a one-time debug failure would vanish on retry), so retrying
+/// is left to the user's Retry button.
+Duration? noAutomaticRetry(int retryCount, Object error) => null;
+
+/// The app with its translations. Shared with the integration tests, so
+/// they start the same app as [main].
+Widget localizedApp() {
+  return EasyLocalization(
+    supportedLocales: AppLocales.supported,
+    fallbackLocale: AppLocales.fallback,
+    path: 'assets/translations',
+    child: const App(),
   );
 }
