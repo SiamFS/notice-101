@@ -3,10 +3,53 @@
     "title": "নোটিশ ১০১"
   },
   "notices": {
-    "title": "বিজ্ঞপ্তি"
+    "title": "বিজ্ঞপ্তি",
+    "loading": "বিজ্ঞপ্তি লোড হচ্ছে"
   },
   "language": {
     "switchTo": "EN",
     "tooltip": "ইংরেজিতে দেখুন"
+  },
+  "filters": {
+    "all": "সব",
+    "unread": "অপঠিত"
+  },
+  "categories": {
+    "exams": "পরীক্ষা",
+    "classes": "ক্লাস",
+    "general": "সাধারণ"
+  },
+  "notice": {
+    "new": "নতুন",
+    "unread": "অপঠিত",
+    "expandHint": "পুরো বিজ্ঞপ্তি দেখুন",
+    "collapseHint": "বিজ্ঞপ্তি ছোট করুন"
+  },
+  "badge": {
+    "unread": "{count}টি অপঠিত"
+  },
+  "time": {
+    "justNow": "এইমাত্র",
+    "minutesAgo": "{n} মিনিট আগে",
+    "hoursAgo": "{n} ঘণ্টা আগে",
+    "yesterday": "গতকাল"
+  },
+  "empty": {
+    "title": "এখনো কোনো বিজ্ঞপ্তি নেই",
+    "message": "স্কুলের নতুন বিজ্ঞপ্তি এখানে দেখা যাবে"
+  },
+  "error": {
+    "title": "বিজ্ঞপ্তি লোড করা যায়নি",
+    "message": "সংযোগ দেখে আবার চেষ্টা করুন।",
+    "retry": "আবার চেষ্টা"
+  },
+  "caughtUp": {
+    "title": "সব পড়া হয়ে গেছে",
+    "message": "এখন কোনো অপঠিত বিজ্ঞপ্তি নেই।"
+  },
+  "debug": {
+    "title": "ডিবাগ সুইচ",
+    "failNextLoad": "পরের লোড ব্যর্থ করুন",
+    "tooltip": "ডিবাগ মেনু"
   }
 }

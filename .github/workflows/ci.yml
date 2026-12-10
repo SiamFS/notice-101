@@ -63,7 +63,50 @@ jobs:
       # earlier test left behind. The seed is printed in the log, so a
       # failure can be replayed locally with the same order.
       - name: Test
-        run: flutter test --test-randomize-ordering-seed random
+        run: flutter test --coverage --test-randomize-ordering-seed random
+
+      # Shown for information only: there is no threshold, so this step
+      # never fails the build. Generated files are left out because they
+      # would skew the number. Files that no test imports are missing from
+      # lcov.info altogether, so the real figure can be lower.
+      - name: Coverage summary
+        run: |
+          if [ ! -s coverage/lcov.info ]; then
+            echo "No coverage data"
+            exit 0
+          fi
+          # One "file hit found" line per source file, sorted by path.
+          awk '
+            /^SF:/ { file = substr($0, 4); skip = (file ~ /\.(g|freezed)\.dart$/) }
+            /^LH:/ && !skip { hit = substr($0, 4) }
+            /^LF:/ && !skip { found = substr($0, 4) }
+            /^end_of_record/ && !skip { print file, hit + 0, found + 0 }
+          ' coverage/lcov.info | sort > coverage/files.txt
+
+          awk '
+            { hit += $2; found += $3 }
+            END {
+              if (found == 0) { print "No coverage data"; exit 0 }
+              printf "Line coverage (generated files excluded): %.1f%% (%d/%d)\n", 100 * hit / found, hit, found
+            }
+          ' coverage/files.txt
+
+          if [ -n "${GITHUB_STEP_SUMMARY:-}" ] && [ -s coverage/files.txt ]; then
+            {
+              awk '
+                { hit += $2; found += $3 }
+                END {
+                  pct = found == 0 ? 100 : 100 * hit / found
+                  printf "### Line coverage: %.1f%% (%d/%d)\n\n", pct, hit, found
+                }
+              ' coverage/files.txt
+              echo "Generated files are excluded. Files that no test imports are not listed."
+              echo
+              echo "| File | Lines |"
+              echo "|---|---|"
+              awk '{ printf "| `%s` | %.1f%% |\n", $1, ($3 == 0 ? 100 : 100 * $2 / $3) }' coverage/files.txt
+            } >> "$GITHUB_STEP_SUMMARY"
+          fi
 
   # Analyze and tests only cover Dart. This catches Gradle, plugin minSdk
   # and manifest problems before a reviewer tries the app on a phone.

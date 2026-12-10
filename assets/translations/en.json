@@ -3,10 +3,53 @@
     "title": "Notice 101"
   },
   "notices": {
-    "title": "Notices"
+    "title": "Notices",
+    "loading": "Loading notices"
   },
   "language": {
     "switchTo": "বাংলা",
     "tooltip": "Switch to Bangla"
+  },
+  "filters": {
+    "all": "All",
+    "unread": "Unread"
+  },
+  "categories": {
+    "exams": "Exams",
+    "classes": "Classes",
+    "general": "General"
+  },
+  "notice": {
+    "new": "New",
+    "unread": "Unread",
+    "expandHint": "Show full notice",
+    "collapseHint": "Hide full notice"
+  },
+  "badge": {
+    "unread": "{count} unread"
+  },
+  "time": {
+    "justNow": "Just now",
+    "minutesAgo": "{n} min ago",
+    "hoursAgo": "{n} h ago",
+    "yesterday": "Yesterday"
+  },
+  "empty": {
+    "title": "No notices yet",
+    "message": "New notices from your school show up here"
+  },
+  "error": {
+    "title": "Couldn't load notices",
+    "message": "Check your connection and try again.",
+    "retry": "Retry"
+  },
+  "caughtUp": {
+    "title": "You're all caught up",
+    "message": "No unread notices right now."
+  },
+  "debug": {
+    "title": "Debug switches",
+    "failNextLoad": "Fail next load",
+    "tooltip": "Debug menu"
   }
 }
