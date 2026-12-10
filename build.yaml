@@ -1,0 +1,8 @@
+targets:
+  $default:
+    builders:
+      json_serializable:
+        options:
+          # The API sends snake_case keys (title_en, published_at); Dart
+          # fields are camelCase. Set once here instead of on every model.
+          field_rename: snake
