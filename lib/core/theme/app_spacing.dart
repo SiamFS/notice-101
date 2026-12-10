@@ -15,6 +15,8 @@ class AppSpacing extends ThemeExtension<AppSpacing> {
     required this.xl,
     required this.xxl,
     required this.radius,
+    required this.tile,
+    required this.illustration,
   });
 
   /// The one scale used in both light and dark themes.
@@ -26,6 +28,8 @@ class AppSpacing extends ThemeExtension<AppSpacing> {
     xl: 24,
     xxl: 32,
     radius: 12,
+    tile: 40,
+    illustration: 72,
   );
 
   final double xs;
@@ -38,6 +42,12 @@ class AppSpacing extends ThemeExtension<AppSpacing> {
   /// Corner radius for cards, icon tiles and the snackbar.
   final double radius;
 
+  /// Side of the square category icon on a card, and of its skeleton.
+  final double tile;
+
+  /// Diameter of the circle above the empty, error and caught-up messages.
+  final double illustration;
+
   @override
   AppSpacing copyWith({
     double? xs,
@@ -47,6 +57,8 @@ class AppSpacing extends ThemeExtension<AppSpacing> {
     double? xl,
     double? xxl,
     double? radius,
+    double? tile,
+    double? illustration,
   }) {
     return AppSpacing(
       xs: xs ?? this.xs,
@@ -56,6 +68,8 @@ class AppSpacing extends ThemeExtension<AppSpacing> {
       xl: xl ?? this.xl,
       xxl: xxl ?? this.xxl,
       radius: radius ?? this.radius,
+      tile: tile ?? this.tile,
+      illustration: illustration ?? this.illustration,
     );
   }
 
@@ -70,6 +84,8 @@ class AppSpacing extends ThemeExtension<AppSpacing> {
       xl: lerpDouble(xl, other.xl, t)!,
       xxl: lerpDouble(xxl, other.xxl, t)!,
       radius: lerpDouble(radius, other.radius, t)!,
+      tile: lerpDouble(tile, other.tile, t)!,
+      illustration: lerpDouble(illustration, other.illustration, t)!,
     );
   }
 }

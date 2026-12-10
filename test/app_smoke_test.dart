@@ -4,7 +4,10 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:notice_101/app/app.dart';
 import 'package:notice_101/core/l10n/app_locales.dart';
+import 'package:notice_101/features/notices/domain/repositories/notices_repository.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+
+import '../testing/fakes/fake_notices_repository.dart';
 
 void main() {
   setUpAll(() async {
@@ -17,6 +20,9 @@ void main() {
   testWidgets('shows the Notices title and switches to Bangla', (tester) async {
     await tester.pumpWidget(
       ProviderScope(
+        overrides: [
+          noticesRepositoryProvider.overrideWithValue(FakeNoticesRepository()),
+        ],
         child: EasyLocalization(
           supportedLocales: AppLocales.supported,
           fallbackLocale: AppLocales.fallback,
