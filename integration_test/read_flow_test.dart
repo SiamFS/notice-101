@@ -64,7 +64,7 @@ void main() {
 
   Future<Set<String>> savedReadIds() async =>
       (await SharedPreferencesAsync().getStringList(
-        ReadStateStorageService.key,
+        ReadStateStorageService.readKey,
       ))?.toSet() ??
       {};
 

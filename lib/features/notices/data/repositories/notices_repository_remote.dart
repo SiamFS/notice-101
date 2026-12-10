@@ -7,10 +7,10 @@ import '../../domain/repositories/notices_repository.dart';
 import '../services/notices_api_client.dart';
 import '../services/read_state_storage_service.dart';
 
-/// Joins the server's notices with the read IDs saved on the phone, and
+/// Joins the server's notices with the read state saved on the phone, and
 /// turns every error into a domain [Failure].
 ///
-/// Read IDs are saved on the phone only after the server confirms, so a
+/// Read state is saved on the phone only after the server confirms, so a
 /// failed save leaves nothing behind to undo.
 class NoticesRepositoryRemote implements NoticesRepository {
   NoticesRepositoryRemote({
@@ -23,44 +23,60 @@ class NoticesRepositoryRemote implements NoticesRepository {
 
   @override
   Future<NoticeFeed> fetchNotices() async {
-    // Started first so it runs while the request waits. readIds never throws.
-    final savedReadIds = _readStateStorage.readIds();
+    // Started first so it runs while the request waits. It never throws.
+    final savedState = _readStateStorage.savedState();
     final feed = await _guard(() async {
       final response = await _apiClient.fetchNotices();
       return response.toDomain();
     });
-    final saved = await savedReadIds;
+    final saved = await savedState;
 
     return feed.copyWith(
       notices: [
         for (final notice in feed.notices)
-          notice.isRead || !saved.contains(notice.id)
-              ? notice
-              : notice.copyWith(isRead: true),
+          switch (_savedIsRead(saved, notice.id)) {
+            final isRead? when isRead != notice.isRead => notice.copyWith(
+              isRead: isRead,
+            ),
+            _ => notice,
+          },
       ],
     );
+  }
+
+  /// What the phone saved for [id], or null if it saved nothing.
+  static bool? _savedIsRead(SavedReadState saved, String id) {
+    if (saved.unread.contains(id)) return false;
+    if (saved.read.contains(id)) return true;
+    return null;
   }
 
   @override
   Future<void> markRead(String id) async {
     await _guard(() => _apiClient.markRead(id));
-    await _saveOnPhone({id});
+    await _saveOnPhone(() => _readStateStorage.saveRead({id}));
+  }
+
+  @override
+  Future<void> markUnread(String id) async {
+    await _guard(() => _apiClient.markUnread(id));
+    await _saveOnPhone(() => _readStateStorage.saveUnread({id}));
   }
 
   @override
   Future<void> markAllRead(Iterable<String> ids) async {
     await _guard(_apiClient.markAllRead);
-    await _saveOnPhone(ids);
+    await _saveOnPhone(() => _readStateStorage.saveRead(ids));
   }
 
   /// The server already has the change, so a phone storage error must not
   /// fail the call: rolling back a confirmed save would show the wrong
   /// state. The next load still gets it from the server.
-  Future<void> _saveOnPhone(Iterable<String> ids) async {
+  Future<void> _saveOnPhone(Future<void> Function() save) async {
     try {
-      await _readStateStorage.addIds(ids);
+      await save();
     } catch (error) {
-      if (kDebugMode) debugPrint('Could not save read IDs on device: $error');
+      if (kDebugMode) debugPrint('Could not save read state on device: $error');
     }
   }
 

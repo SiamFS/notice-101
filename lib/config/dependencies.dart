@@ -21,7 +21,7 @@ List<Override> appOverrides({
   Duration mockDelay = kMockDelay,
 }) {
   // One store shared by the mock API (to start with the saved read state)
-  // and the repository (to save new reads).
+  // and the repository (to save new changes).
   final readStateStorage = ReadStateStorageService(preferences);
 
   return [
@@ -31,7 +31,7 @@ List<Override> appOverrides({
         adapter: MockNoticesAdapter(
           switches: ref.watch(debugSwitchesProvider),
           isOnline: () => hasNetworkConnection(checkConnectivity),
-          loadSavedReadIds: readStateStorage.readIds,
+          loadSavedState: readStateStorage.savedState,
           delay: mockDelay,
         ),
       );

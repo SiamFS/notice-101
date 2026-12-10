@@ -55,6 +55,7 @@ class FakeNoticesRepository implements NoticesRepository {
   Failure? failNextSave;
   Completer<void>? holdSave;
   final markReadCalls = <String>[];
+  final markUnreadCalls = <String>[];
   final markAllReadCalls = <List<String>>[];
 
   @override
@@ -77,12 +78,21 @@ class FakeNoticesRepository implements NoticesRepository {
   }
 
   @override
+  Future<void> markUnread(String id) async {
+    markUnreadCalls.add(id);
+    await _save((notice) => notice.id == id, isRead: false);
+  }
+
+  @override
   Future<void> markAllRead(Iterable<String> ids) async {
     markAllReadCalls.add(ids.toList());
     await _save((_) => true);
   }
 
-  Future<void> _save(bool Function(Notice notice) marks) async {
+  Future<void> _save(
+    bool Function(Notice notice) marks, {
+    bool isRead = true,
+  }) async {
     final hold = holdSave;
     if (hold != null) await hold.future;
     final failure = failNextSave;
@@ -93,7 +103,7 @@ class FakeNoticesRepository implements NoticesRepository {
     feed = feed.copyWith(
       notices: [
         for (final notice in feed.notices)
-          marks(notice) ? notice.copyWith(isRead: true) : notice,
+          marks(notice) ? notice.copyWith(isRead: isRead) : notice,
       ],
     );
   }

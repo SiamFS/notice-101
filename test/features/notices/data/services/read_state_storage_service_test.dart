@@ -13,62 +13,112 @@ void main() {
   ReadStateStorageService build() =>
       ReadStateStorageService(SharedPreferencesAsync());
 
-  test('nothing saved yet gives an empty set', () async {
+  Future<List<String>?> stored(String key) =>
+      SharedPreferencesAsync().getStringList(key);
+
+  test('nothing saved yet gives two empty sets', () async {
     useStore({});
-    expect(await build().readIds(), isEmpty);
+    final saved = await build().savedState();
+    expect(saved.read, isEmpty);
+    expect(saved.unread, isEmpty);
   });
 
-  test('saved ids are added to and read back', () async {
+  test('read ids are added to and read back', () async {
     useStore({});
     final source = build();
 
-    await source.addIds({'n_001'});
-    await source.addIds({'n_003', 'n_001'});
+    await source.saveRead({'n_001'});
+    await source.saveRead({'n_003', 'n_001'});
 
-    expect(await source.readIds(), {'n_001', 'n_003'});
+    expect((await source.savedState()).read, {'n_001', 'n_003'});
   });
 
   test('saved ids survive a new instance (an app restart)', () async {
     useStore({});
-    await build().addIds({'n_001'});
+    await build().saveRead({'n_001'});
+    await build().saveUnread({'n_002'});
 
-    expect(await build().readIds(), {'n_001'});
+    final saved = await build().savedState();
+    expect(saved.read, {'n_001'});
+    expect(saved.unread, {'n_002'});
   });
 
-  test('uses the read_notice_ids key', () async {
+  test('uses the read_notice_ids and unread_notice_ids keys', () async {
     useStore({});
-    await build().addIds({'n_002'});
+    await build().saveRead({'n_002'});
+    await build().saveUnread({'n_004'});
 
-    final prefs = SharedPreferencesAsync();
-    expect(await prefs.getStringList(ReadStateStorageService.key), ['n_002']);
+    expect(await stored(ReadStateStorageService.readKey), ['n_002']);
+    expect(await stored(ReadStateStorageService.unreadKey), ['n_004']);
   });
 
-  test('two saves at once both survive (no lost update)', () async {
+  test('saving unread moves an id out of the read set', () async {
+    useStore({});
+    final source = build();
+    await source.saveRead({'n_001', 'n_002'});
+
+    await source.saveUnread({'n_001'});
+
+    final saved = await source.savedState();
+    expect(saved.read, {'n_002'});
+    expect(saved.unread, {'n_001'});
+  });
+
+  test('saving read moves ids out of the unread set', () async {
+    useStore({});
+    final source = build();
+    await source.saveUnread({'n_001', 'n_002'});
+
+    await source.saveRead({'n_001', 'n_003'});
+
+    final saved = await source.savedState();
+    expect(saved.read, {'n_001', 'n_003'});
+    expect(saved.unread, {'n_002'});
+  });
+
+  test('an install that only has read ids keeps them', () async {
+    useStore({
+      ReadStateStorageService.readKey: ['n_001'],
+    });
+    final saved = await build().savedState();
+    expect(saved.read, {'n_001'});
+    expect(saved.unread, isEmpty);
+  });
+
+  test('saves at once all survive (no lost update)', () async {
     useStore({});
     final source = build();
 
     await Future.wait([
-      source.addIds({'n_001'}),
-      source.addIds({'n_003'}),
-      source.addIds({'n_006', 'n_007'}),
+      source.saveRead({'n_001'}),
+      source.saveUnread({'n_003'}),
+      source.saveRead({'n_006', 'n_007'}),
+      source.saveUnread({'n_007'}),
     ]);
 
-    expect(await source.readIds(), {'n_001', 'n_003', 'n_006', 'n_007'});
+    final saved = await source.savedState();
+    expect(saved.read, {'n_001', 'n_006'});
+    expect(saved.unread, {'n_003', 'n_007'});
   });
 
-  test('corrupt data under the key is treated as nothing saved', () async {
-    useStore({ReadStateStorageService.key: 'not a list'});
-    expect(await build().readIds(), isEmpty);
+  test('corrupt data under a key is treated as nothing saved there', () async {
+    useStore({
+      ReadStateStorageService.readKey: 'not a list',
+      ReadStateStorageService.unreadKey: ['n_002'],
+    });
+    final saved = await build().savedState();
+    expect(saved.read, isEmpty);
+    expect(saved.unread, {'n_002'});
   });
 
   test('a failed save is reported and does not block later saves', () async {
     SharedPreferencesAsyncPlatform.instance = _FailingOnceStore();
     final source = build();
 
-    await expectLater(source.addIds({'n_001'}), throwsA(isA<StateError>()));
-    await source.addIds({'n_003'});
+    await expectLater(source.saveRead({'n_001'}), throwsA(isA<StateError>()));
+    await source.saveRead({'n_003'});
 
-    expect(await source.readIds(), {'n_003'});
+    expect((await source.savedState()).read, {'n_003'});
   });
 }
 

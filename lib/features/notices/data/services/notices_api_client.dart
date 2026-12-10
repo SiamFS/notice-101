@@ -23,6 +23,10 @@ class NoticesApiClient {
     await _dio.post<void>('/notices/${Uri.encodeComponent(id)}/read');
   }
 
+  Future<void> markUnread(String id) async {
+    await _dio.post<void>('/notices/${Uri.encodeComponent(id)}/unread');
+  }
+
   Future<void> markAllRead() async {
     await _dio.post<void>('/notices/read-all');
   }
