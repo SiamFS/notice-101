@@ -1,0 +1,12 @@
+{
+  "app": {
+    "title": "নোটিশ ১০১"
+  },
+  "notices": {
+    "title": "বিজ্ঞপ্তি"
+  },
+  "language": {
+    "switchTo": "EN",
+    "tooltip": "ইংরেজিতে দেখুন"
+  }
+}
