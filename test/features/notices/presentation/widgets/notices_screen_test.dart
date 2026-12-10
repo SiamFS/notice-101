@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/rendering.dart' show RenderParagraph;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:notice_101/core/l10n/app_locales.dart';
@@ -286,5 +287,238 @@ void main() {
 
       expect(find.byType(NoticeCard), findsNWidgets(2));
     });
+  });
+
+  group('marking read', () {
+    const body = 'The routine for the final exams is out.';
+
+    Finder markAllRead() => find.widgetWithText(TextButton, 'Mark all read');
+
+    bool markAllReadEnabled(WidgetTester tester) =>
+        tester.widget<TextButton>(markAllRead()).onPressed != null;
+
+    testWidgets('opening an unread notice marks it read at once', (
+      tester,
+    ) async {
+      repository.holdSave = Completer<void>();
+      await pumpScreen(tester);
+
+      await tester.tap(find.text('Exam routine published'));
+      await tester.pumpAndSettle();
+
+      // Before the save has finished.
+      expect(find.text(body), findsOneWidget);
+      expect(find.text('New'), findsOneWidget);
+      expect(find.text('1'), findsNWidgets(2));
+
+      repository.holdSave!.complete();
+      await tester.pumpAndSettle();
+      expect(repository.markReadCalls, ['a']);
+      expect(find.text('1'), findsNWidgets(2));
+    });
+
+    testWidgets('a quick second tap closes the notice without a request', (
+      tester,
+    ) async {
+      repository.holdSave = Completer<void>();
+      await pumpScreen(tester);
+
+      await tester.tap(find.text('Exam routine published'));
+      await tester.pump();
+      await tester.tap(find.text('Exam routine published'));
+      repository.holdSave!.complete();
+      await tester.pumpAndSettle();
+
+      expect(repository.markReadCalls, ['a']);
+    });
+
+    testWidgets('a failed save rolls back, and Retry saves it', (tester) async {
+      repository.failNextSave = const NetworkFailure();
+      await pumpScreen(tester);
+
+      await tester.tap(find.text('Exam routine published'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('New'), findsNWidgets(2));
+      expect(find.text('2'), findsNWidgets(2));
+      expect(find.text(body), findsNothing, reason: 'the card closes again');
+      expect(find.text("Couldn't mark as read"), findsOneWidget);
+
+      await tester.tap(find.text('RETRY'));
+      await tester.pumpAndSettle();
+
+      expect(repository.markReadCalls, ['a', 'a']);
+      expect(find.text('New'), findsOneWidget);
+    });
+
+    testWidgets('the snackbar closes by itself after a few seconds', (
+      tester,
+    ) async {
+      repository.failNextSave = const NetworkFailure();
+      await pumpScreen(tester);
+      await tester.tap(find.text('Exam routine published'));
+      await tester.pumpAndSettle();
+      expect(find.text("Couldn't mark as read"), findsOneWidget);
+
+      await tester.pump(const Duration(seconds: 6));
+      await tester.pumpAndSettle();
+
+      expect(find.text("Couldn't mark as read"), findsNothing);
+    });
+
+    testWidgets('with a screen reader on, the snackbar stays until used', (
+      tester,
+    ) async {
+      tester.platformDispatcher.accessibilityFeaturesTestValue =
+          const FakeAccessibilityFeatures(accessibleNavigation: true);
+      addTearDown(
+        tester.platformDispatcher.clearAccessibilityFeaturesTestValue,
+      );
+      repository.failNextSave = const NetworkFailure();
+      await pumpScreen(tester);
+      await tester.tap(find.text('Exam routine published'));
+      await tester.pumpAndSettle();
+
+      await tester.pump(const Duration(seconds: 30));
+      await tester.pumpAndSettle();
+
+      expect(find.text("Couldn't mark as read"), findsOneWidget);
+    });
+
+    testWidgets('re-opening while a save is in flight sends one request', (
+      tester,
+    ) async {
+      repository.holdSave = Completer<void>();
+      await pumpScreen(tester);
+
+      for (var i = 0; i < 3; i++) {
+        await tester.tap(find.text('Exam routine published'));
+        await tester.pump();
+      }
+      repository.holdSave!.complete();
+      await tester.pumpAndSettle();
+
+      expect(repository.markReadCalls, ['a']);
+      expect(find.text(body), findsOneWidget, reason: 'open, close, open');
+    });
+
+    testWidgets('a second failure replaces the first snackbar', (tester) async {
+      await pumpScreen(tester);
+
+      repository.failNextSave = const NetworkFailure();
+      await tester.tap(find.text('Exam routine published'));
+      await tester.pumpAndSettle();
+      repository.failNextSave = const NetworkFailure();
+      await tester.tap(find.text('New live class added'));
+      await tester.pumpAndSettle();
+
+      expect(find.text("Couldn't mark as read"), findsOneWidget);
+    });
+
+    testWidgets('Mark all read marks every notice, then turns off', (
+      tester,
+    ) async {
+      repository.holdSave = Completer<void>();
+      await pumpScreen(tester);
+      expect(markAllReadEnabled(tester), isTrue);
+
+      await tester.tap(markAllRead());
+      await tester.pumpAndSettle();
+
+      expect(find.text('New'), findsNothing);
+      expect(find.text('2'), findsNothing);
+      expect(markAllReadEnabled(tester), isFalse);
+
+      repository.holdSave!.complete();
+      await tester.pumpAndSettle();
+      expect(repository.markAllReadCalls, hasLength(1));
+      expect(markAllReadEnabled(tester), isFalse, reason: 'nothing unread');
+    });
+
+    testWidgets('a failed Mark all read restores every notice, and Retry '
+        'saves them', (tester) async {
+      repository.failNextSave = const ServerFailure(500);
+      await pumpScreen(tester);
+
+      await tester.tap(markAllRead());
+      await tester.pumpAndSettle();
+
+      expect(find.text('New'), findsNWidgets(2));
+      expect(find.text("Couldn't mark all as read"), findsOneWidget);
+
+      await tester.tap(find.text('RETRY'));
+      await tester.pumpAndSettle();
+
+      expect(repository.markAllReadCalls, hasLength(2));
+      expect(find.text('New'), findsNothing);
+    });
+
+    testWidgets('Mark all read is off while a notice is saving', (
+      tester,
+    ) async {
+      repository.holdSave = Completer<void>();
+      await pumpScreen(tester);
+
+      await tester.tap(find.text('Exam routine published'));
+      await tester.pumpAndSettle();
+      expect(markAllReadEnabled(tester), isFalse);
+
+      repository.holdSave!.complete();
+      await tester.pumpAndSettle();
+      expect(markAllReadEnabled(tester), isTrue);
+    });
+
+    testWidgets('Mark all read is hidden while loading and on errors', (
+      tester,
+    ) async {
+      repository
+        ..holdFetch = Completer<void>()
+        ..failNextFetch = const NetworkFailure();
+      await pumpScreen(tester);
+      expect(markAllRead(), findsNothing);
+
+      repository.holdFetch!.complete();
+      await tester.pumpAndSettle();
+      expect(find.text("Couldn't load notices"), findsOneWidget);
+      expect(markAllRead(), findsNothing);
+    });
+
+    testWidgets('Mark all read is off when the Unread list is caught up', (
+      tester,
+    ) async {
+      await pumpScreen(tester);
+      await tester.tap(chip('Unread'));
+      await tester.pumpAndSettle();
+
+      await tester.tap(markAllRead());
+      await tester.pumpAndSettle();
+
+      expect(find.text("You're all caught up"), findsOneWidget);
+      expect(markAllReadEnabled(tester), isFalse);
+    });
+
+    for (final (locale, title, markAllLabel) in [
+      (AppLocales.english, 'Notices', 'Mark all read'),
+      (AppLocales.bangla, 'বিজ্ঞপ্তি', 'সব পঠিত করুন'),
+    ]) {
+      testWidgets('the title is never cut off on a small phone at double '
+          'text size in ${locale.languageCode}', (tester) async {
+        usePhoneScreen(tester);
+        await pumpApp(
+          tester,
+          const NoticesScreen(),
+          overrides: [noticesRepositoryProvider.overrideWithValue(repository)],
+          locale: locale,
+          textScale: 2,
+        );
+
+        // An overflow would fail the test as an uncaught layout error.
+        expect(find.widgetWithText(TextButton, markAllLabel), findsOneWidget);
+        final paragraph = tester.renderObject<RenderParagraph>(
+          find.text(title),
+        );
+        expect(paragraph.didExceedMaxLines, isFalse);
+      });
+    }
   });
 }

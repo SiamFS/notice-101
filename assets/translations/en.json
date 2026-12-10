@@ -4,10 +4,10 @@
   },
   "notices": {
     "title": "Notices",
-    "loading": "Loading notices"
+    "loading": "Loading notices",
+    "markAllRead": "Mark all read"
   },
   "language": {
-    "switchTo": "বাংলা",
     "tooltip": "Switch to Bangla"
   },
   "filters": {
@@ -47,9 +47,14 @@
     "title": "You're all caught up",
     "message": "No unread notices right now."
   },
+  "saveFailed": {
+    "one": "Couldn't mark as read",
+    "all": "Couldn't mark all as read",
+    "retry": "RETRY"
+  },
   "debug": {
     "title": "Debug switches",
     "failNextLoad": "Fail next load",
-    "tooltip": "Debug menu"
+    "failNextSave": "Fail next save"
   }
 }

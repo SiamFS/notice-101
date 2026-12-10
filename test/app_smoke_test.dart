@@ -36,11 +36,11 @@ void main() {
 
     expect(find.text('Notices'), findsOneWidget);
 
-    await tester.tap(find.text('বাংলা'));
+    await tester.tap(find.byTooltip('Switch to Bangla'));
     await tester.pumpAndSettle();
 
     expect(find.text('বিজ্ঞপ্তি'), findsOneWidget);
-    expect(find.text('EN'), findsOneWidget);
+    expect(find.byTooltip('ইংরেজিতে দেখুন'), findsOneWidget);
 
     // app.dart wires material_ui's localization delegates by hand (see the
     // comment there). If that wiring breaks, Material widgets lose their

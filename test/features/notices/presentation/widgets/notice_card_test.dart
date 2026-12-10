@@ -2,6 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:notice_101/core/l10n/app_locales.dart';
 import 'package:notice_101/features/notices/domain/models/notice.dart';
+import 'package:notice_101/features/notices/domain/repositories/notices_repository.dart';
 import 'package:notice_101/features/notices/presentation/widgets/notice_card.dart';
 
 import '../../../../../testing/fakes/fake_notices_repository.dart';
@@ -22,6 +23,12 @@ void main() {
         children: [NoticeCard(notice: notice, serverTime: testServerTime)],
       ),
     ),
+    // Opening a card saves it as read, which goes through the repository.
+    overrides: [
+      noticesRepositoryProvider.overrideWithValue(
+        FakeNoticesRepository(feed: testFeed([notice])),
+      ),
+    ],
     locale: locale,
     textScale: textScale,
   );

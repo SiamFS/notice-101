@@ -7,6 +7,7 @@ import '../../../../core/theme/app_spacing.dart';
 import '../../domain/models/notice.dart';
 import '../../domain/relative_time.dart';
 import '../view_models/expanded_notices_view_model.dart';
+import '../view_models/notice_read_view_model.dart';
 import 'notice_category_labels.dart';
 import 'relative_time_text.dart';
 
@@ -17,7 +18,8 @@ const _readOpacity = 0.7;
 
 const _animationDuration = Duration(milliseconds: 200);
 
-/// One notice in the list. Tapping it opens the full text in place.
+/// One notice in the list. Tapping it opens the full text in place and
+/// marks it read.
 ///
 /// Unread is shown three ways, so it never depends on colour alone: a bold
 /// title, a "New" label and full opacity. Screen readers hear "Unread".
@@ -59,8 +61,8 @@ class NoticeCard extends ConsumerWidget {
             clipBehavior: Clip.antiAlias,
             child: InkWell(
               onTap: () => ref
-                  .read(expandedNoticesViewModelProvider.notifier)
-                  .toggle(notice.id),
+                  .read(noticeReadViewModelProvider.notifier)
+                  .openOrClose(notice.id),
               child: Padding(
                 padding: EdgeInsets.all(spacing.md),
                 child: Row(
