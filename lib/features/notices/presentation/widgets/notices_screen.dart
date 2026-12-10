@@ -12,6 +12,7 @@ import '../view_models/notices_view_model.dart';
 import 'debug_sheet.dart';
 import 'error_view.dart';
 import 'full_height_scroll_view.dart';
+import 'locale_fade_in.dart';
 import 'notices_list.dart';
 import 'notices_skeleton.dart';
 
@@ -60,22 +61,24 @@ class NoticesScreen extends ConsumerWidget {
       _ => (const NoticesSkeleton(), false),
     };
 
-    return Scaffold(
-      appBar: AppBar(
-        title: const _Title(),
-        actions: [
-          const _LanguageButton(),
-          // Like the chips, only for a list the student can see. Its text
-          // grows only as far as the app bar lets its title grow; past that
-          // it can't fit beside the title on a small phone.
-          if (showsList)
-            MediaQuery.withClampedTextScaling(
-              maxScaleFactor: _maxActionsTextScale,
-              child: const _MarkAllReadButton(),
-            ),
-        ],
+    return LocaleFadeIn(
+      child: Scaffold(
+        appBar: AppBar(
+          title: const _Title(),
+          actions: [
+            const _LanguageButton(),
+            // Like the chips, only for a list the student can see. Its text
+            // grows only as far as the app bar lets its title grow; past that
+            // it can't fit beside the title on a small phone.
+            if (showsList)
+              MediaQuery.withClampedTextScaling(
+                maxScaleFactor: _maxActionsTextScale,
+                child: const _MarkAllReadButton(),
+              ),
+          ],
+        ),
+        body: body,
       ),
-      body: body,
     );
   }
 }
@@ -186,6 +189,9 @@ class _Title extends ConsumerWidget {
   }
 }
 
+/// Matches the screen's fade when the language changes.
+const _labelSwitchDuration = Duration(milliseconds: 200);
+
 /// Shows the language a tap switches to, written in that language ("বাং"
 /// or "EN"), so its job is clear without the tooltip. Short enough to
 /// leave room for "Mark all read".
@@ -195,16 +201,31 @@ class _LanguageButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isBangla = context.locale == AppLocales.bangla;
+    final label = context.tr('language.switchLabel');
     return IconButton(
       tooltip: context.tr('language.tooltip'),
       // The tooltip already reads the full phrase to screen readers.
       icon: ExcludeSemantics(
         child: MediaQuery.withClampedTextScaling(
           maxScaleFactor: _maxActionsTextScale,
-          child: Text(
-            context.tr('language.switchLabel'),
-            style: Theme.of(context).textTheme.labelLarge
-                ?.copyWith(fontWeight: FontWeight.w700),
+          // Only this small label animates; the screen has its own fade.
+          child: AnimatedSwitcher(
+            duration: MediaQuery.disableAnimationsOf(context)
+                ? Duration.zero
+                : _labelSwitchDuration,
+            transitionBuilder: (child, animation) => FadeTransition(
+              opacity: animation,
+              child: ScaleTransition(
+                scale: Tween(begin: 0.8, end: 1.0).animate(animation),
+                child: child,
+              ),
+            ),
+            child: Text(
+              label,
+              key: ValueKey(label),
+              style: Theme.of(context).textTheme.labelLarge
+                  ?.copyWith(fontWeight: FontWeight.w700),
+            ),
           ),
         ),
       ),

@@ -178,6 +178,24 @@ void main() {
       expect(find.text('বাং'), findsOneWidget);
     });
 
+    testWidgets('an open notice stays open through the language switch', (
+      tester,
+    ) async {
+      await pumpScreen(tester);
+      await tester.tap(find.text('Exam routine published'));
+      await tester.pumpAndSettle();
+      expect(find.text('The routine for the final exams is out.'), findsOne);
+
+      await tester.tap(find.text('বাং'));
+      await tester.pumpAndSettle();
+
+      // Only an open card shows its body, now in Bangla.
+      expect(
+        find.text('ফাইনাল পরীক্ষার রুটিন প্রকাশ করা হয়েছে।'),
+        findsOneWidget,
+      );
+    });
+
     testWidgets('screen readers hear the language button as a full phrase', (
       tester,
     ) async {
