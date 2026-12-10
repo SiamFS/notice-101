@@ -23,7 +23,9 @@
     "new": "New",
     "unread": "Unread",
     "expandHint": "Show full notice",
-    "collapseHint": "Hide full notice"
+    "collapseHint": "Hide full notice",
+    "markRead": "Mark as read",
+    "markUnread": "Mark as unread"
   },
   "attachment": {
     "open": "Open attachment",
@@ -53,8 +55,14 @@
   },
   "saveFailed": {
     "one": "Couldn't mark as read",
+    "unread": "Couldn't mark as unread",
     "all": "Couldn't mark all as read",
     "retry": "RETRY"
+  },
+  "swiped": {
+    "read": "Marked as read",
+    "unread": "Marked as unread",
+    "undo": "UNDO"
   },
   "debug": {
     "title": "Debug switches",

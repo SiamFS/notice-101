@@ -1,4 +1,7 @@
+import 'dart:async';
+
 import 'package:easy_localization/easy_localization.dart';
+import 'package:flutter/semantics.dart' show CustomSemanticsAction;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -68,6 +71,18 @@ class NoticeCard extends ConsumerWidget {
                 onTapHint: context.tr(
                   expanded ? 'notice.collapseHint' : 'notice.expandHint',
                 ),
+                // The swipe, for anyone who can't swipe.
+                customSemanticsActions: {
+                  CustomSemanticsAction(
+                    label: context.tr(
+                      unread ? 'notice.markRead' : 'notice.markUnread',
+                    ),
+                  ): () => unawaited(
+                    ref
+                        .read(noticeReadViewModelProvider.notifier)
+                        .swipe(notice.id),
+                  ),
+                },
                 child: InkWell(
                   onTap: () => ref
                       .read(noticeReadViewModelProvider.notifier)

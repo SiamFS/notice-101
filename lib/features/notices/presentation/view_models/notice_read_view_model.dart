@@ -13,41 +13,62 @@ import 'notices_view_model.dart';
 part 'notice_read_view_model.freezed.dart';
 part 'notice_read_view_model.g.dart';
 
-/// A save that failed and was rolled back, for the screen to show once.
+/// Something for the screen to show once: a rolled-back save, or a swipe
+/// that saved and can be undone.
 ///
-/// No `==` on purpose: every failure is a new object, so the same notice
+/// No `==` on purpose: every event is a new object, so the same notice
 /// failing twice still reaches the screen twice.
-sealed class ReadSaveFailure {}
+sealed class NoticeReadEvent {}
 
-final class MarkReadFailed extends ReadSaveFailure {
+final class MarkReadFailed extends NoticeReadEvent {
   MarkReadFailed(this.id);
 
   final String id;
 }
 
-final class MarkAllReadFailed extends ReadSaveFailure {}
+final class MarkUnreadFailed extends NoticeReadEvent {
+  MarkUnreadFailed(this.id);
 
-/// What this phone has marked read, on top of what the server says.
+  final String id;
+}
+
+final class MarkAllReadFailed extends NoticeReadEvent {}
+
+/// A swipe that the server confirmed. The screen offers Undo, which saves
+/// the opposite.
+final class SwipeSaved extends NoticeReadEvent {
+  SwipeSaved(this.id, {required this.isRead});
+
+  final String id;
+
+  /// What the swipe changed the notice to.
+  final bool isRead;
+}
+
+/// What this phone has marked read or unread, on top of what the server
+/// says.
 @freezed
 abstract class NoticeReadState with _$NoticeReadState {
   const factory NoticeReadState({
-    /// Marked read here, saving or saved. Removed only by a rollback.
-    @Default(<String>{}) Set<String> readIds,
+    /// Notice id to read or unread, as marked here, saving or saved. A
+    /// rollback puts back exactly what was here before.
+    @Default(<String, bool>{}) Map<String, bool> overrides,
 
     /// Saves still waiting for the server.
     @Default(<String>{}) Set<String> pendingIds,
 
-    /// The latest rolled-back save.
-    ReadSaveFailure? failure,
+    /// The latest event for the screen.
+    NoticeReadEvent? event,
   }) = _NoticeReadState;
 }
 
-/// Marks notices read optimistically and rolls back a failed save.
+/// Marks notices read or unread optimistically and rolls back a failed
+/// save.
 ///
 /// Kept apart from the feed and alive for the whole run, because pull to
 /// refresh rebuilds the feed: a refresh during a save must neither undo the
-/// optimistic read (the server may still say unread) nor stop the save from
-/// rolling back if it fails.
+/// optimistic change (the server may still say otherwise) nor stop the save
+/// from rolling back if it fails.
 @Riverpod(keepAlive: true)
 class NoticeReadViewModel extends _$NoticeReadViewModel {
   @override
@@ -64,14 +85,44 @@ class NoticeReadViewModel extends _$NoticeReadViewModel {
   /// Shows [id] read at once, then saves it. Does nothing if it is already
   /// read or saving, so a double tap sends one request.
   Future<void> markRead(String id) async {
-    final notice = _displayed()?.where((notice) => notice.id == id).firstOrNull;
-    if (notice == null || notice.isRead || state.pendingIds.contains(id)) {
-      return;
+    await _setOne(id, isRead: true);
+  }
+
+  /// Shows [id] unread at once and closes it, then saves. Does nothing if it
+  /// is already unread or saving.
+  Future<void> markUnread(String id) async {
+    await _setOne(id, isRead: false);
+  }
+
+  /// Flips [id] between read and unread. Once the server confirms, the
+  /// screen is told so it can offer Undo; Undo is a normal [markRead] or
+  /// [markUnread], so it has its own rollback.
+  ///
+  /// Undo comes after the save rather than at once, so it never races the
+  /// save it would undo.
+  Future<void> swipe(String id) async {
+    final notice = _notice(id);
+    if (notice == null) return;
+    final isRead = !notice.isRead;
+    if (await _setOne(id, isRead: isRead) && ref.mounted) {
+      state = state.copyWith(event: SwipeSaved(id, isRead: isRead));
     }
-    await _save(
+  }
+
+  /// Returns whether a save ran and succeeded.
+  Future<bool> _setOne(String id, {required bool isRead}) async {
+    final notice = _notice(id);
+    if (notice == null ||
+        notice.isRead == isRead ||
+        state.pendingIds.contains(id)) {
+      return false;
+    }
+    final repository = ref.read(noticesRepositoryProvider);
+    return _save(
       {id},
-      () => ref.read(noticesRepositoryProvider).markRead(id),
-      onFailure: () => MarkReadFailed(id),
+      isRead: isRead,
+      isRead ? () => repository.markRead(id) : () => repository.markUnread(id),
+      onFailure: isRead ? () => MarkReadFailed(id) : () => MarkUnreadFailed(id),
     );
   }
 
@@ -86,6 +137,7 @@ class NoticeReadViewModel extends _$NoticeReadViewModel {
     };
     await _save(
       unreadIds,
+      isRead: true,
       () => ref.read(noticesRepositoryProvider).markAllRead([
         for (final notice in notices) notice.id,
       ]),
@@ -93,62 +145,86 @@ class NoticeReadViewModel extends _$NoticeReadViewModel {
     );
   }
 
+  Notice? _notice(String id) =>
+      _displayed()?.where((notice) => notice.id == id).firstOrNull;
+
   /// What [displayedNotices] shows right now. Built here rather than read,
   /// because that provider watches this one.
   List<Notice>? _displayed() {
     final notices = ref.read(noticesViewModelProvider).value?.notices;
-    return notices == null ? null : _withReads(notices, state.readIds);
+    return notices == null ? null : _withOverrides(notices, state.overrides);
   }
 
-  /// Marks [ids] read, runs [save], and on failure restores exactly [ids],
-  /// so anything else read in the meantime stays read.
-  Future<void> _save(
+  /// Shows [ids] as [isRead], runs [save], and on failure puts back exactly
+  /// what was marked for [ids] before, so anything else changed in the
+  /// meantime stays. Safe because a notice has at most one save at a time.
+  ///
+  /// An unread notice reads as closed, so its card closes whenever a notice
+  /// ends up unread: at once when marking unread, or on a failed read.
+  Future<bool> _save(
     Set<String> ids,
     Future<void> Function() save, {
-    required ReadSaveFailure Function() onFailure,
+    required bool isRead,
+    required NoticeReadEvent Function() onFailure,
   }) async {
+    final before = {for (final id in ids) id: state.overrides[id]};
     state = state.copyWith(
-      readIds: {...state.readIds, ...ids},
+      overrides: {...state.overrides, for (final id in ids) id: isRead},
       pendingIds: {...state.pendingIds, ...ids},
     );
+    if (!isRead) _collapse(ids);
     try {
       await save();
-      if (!ref.mounted) return;
+      if (!ref.mounted) return false;
       state = state.copyWith(pendingIds: state.pendingIds.difference(ids));
+      return true;
     } on Failure {
-      if (!ref.mounted) return;
+      if (!ref.mounted) return false;
       state = state.copyWith(
-        readIds: state.readIds.difference(ids),
+        overrides: {
+          for (final MapEntry(:key, :value) in state.overrides.entries)
+            if (!ids.contains(key)) key: value,
+          for (final MapEntry(:key, :value) in before.entries) key: ?value,
+        },
         pendingIds: state.pendingIds.difference(ids),
-        failure: onFailure(),
+        event: onFailure(),
       );
-      // An unread notice reads as closed, as it was before the tap.
-      ref.read(expandedNoticesViewModelProvider.notifier).collapse(ids);
+      if (isRead) _collapse(ids);
+      return false;
     }
   }
+
+  void _collapse(Set<String> ids) =>
+      ref.read(expandedNoticesViewModelProvider.notifier).collapse(ids);
 }
 
-/// The feed's notices with this phone's reads applied. Null until the feed
-/// has loaded. The list, the filters and the badges all read this.
+/// The feed's notices with this phone's changes applied. Null until the
+/// feed has loaded. The list, the filters and the badges all read this.
 @riverpod
 List<Notice>? displayedNotices(Ref ref) {
   final notices = ref.watch(
     noticesViewModelProvider.select((feed) => feed.value?.notices),
   );
   if (notices == null) return null;
-  final readIds = ref.watch(
-    noticeReadViewModelProvider.select((state) => state.readIds),
+  final overrides = ref.watch(
+    noticeReadViewModelProvider.select((state) => state.overrides),
   );
-  return _withReads(notices, readIds);
+  return _withOverrides(notices, overrides);
 }
 
 /// Unchanged notices keep the same object, so their cards can tell nothing
 /// changed.
-List<Notice> _withReads(List<Notice> notices, Set<String> readIds) => [
+List<Notice> _withOverrides(
+  List<Notice> notices,
+  Map<String, bool> overrides,
+) => [
   for (final notice in notices)
-    notice.isRead || !readIds.contains(notice.id)
-        ? notice
-        : notice.copyWith(isRead: true),
+    switch (overrides[notice.id]) {
+      final isRead? when isRead != notice.isRead => notice.copyWith(
+        isRead: isRead,
+      ),
+      _ => notice,
+    },
 ];
 
 /// Whether "Mark all read" can run: something is unread and no save is in
