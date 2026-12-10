@@ -1,4 +1,5 @@
 import 'package:easy_localization/easy_localization.dart';
+import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -6,6 +7,7 @@ import '../../../../core/l10n/app_locales.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../view_models/notice_filter_view_model.dart';
 import '../view_models/notices_view_model.dart';
+import 'debug_menu_button.dart';
 import 'error_view.dart';
 import 'full_height_scroll_view.dart';
 import 'notices_list.dart';
@@ -50,7 +52,10 @@ class NoticesScreen extends ConsumerWidget {
     return Scaffold(
       appBar: AppBar(
         title: _Title(showUnreadCount: showsList),
-        actions: const [_LanguageButton()],
+        actions: [
+          if (kDebugMode) const DebugMenuButton(),
+          const _LanguageButton(),
+        ],
       ),
       body: body,
     );

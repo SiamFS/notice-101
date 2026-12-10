@@ -46,5 +46,10 @@
   "caughtUp": {
     "title": "You're all caught up",
     "message": "No unread notices right now."
+  },
+  "debug": {
+    "title": "Debug switches",
+    "failNextLoad": "Fail next load",
+    "tooltip": "Debug menu"
   }
 }
