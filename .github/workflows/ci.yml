@@ -1,7 +1,10 @@
 name: CI
 
+# Pull requests are checked on their own; push builds run only for main,
+# so a push to a PR branch doesn't start a second, identical run.
 on:
   push:
+    branches: [main]
   pull_request:
 
 # Least privilege: the workflow only needs to read the code.
