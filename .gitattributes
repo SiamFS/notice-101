@@ -1,0 +1,19 @@
+# Store text files with LF line endings in the repository, whatever the
+# developer's OS, so diffs never contain line-ending noise.
+* text=auto eol=lf
+
+# Windows scripts must keep CRLF to run.
+*.bat text eol=crlf
+*.cmd text eol=crlf
+
+# Binary files: never touch line endings or try to diff them.
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.webp binary
+*.ico binary
+*.ttf binary
+*.otf binary
+*.mp4 binary
+*.jar binary
