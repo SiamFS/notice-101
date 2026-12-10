@@ -1,8 +1,22 @@
-# Keeps the SHA-pinned GitHub Actions in ci.yml up to date.
+# Keeps dependencies current. Every update arrives as a pull request and must
+# pass CI before it can be merged into main.
 version: 2
 updates:
+  # The SHA-pinned actions in .github/workflows/ci.yml.
   - package-ecosystem: github-actions
     directory: /
     schedule:
       interval: weekly
     open-pull-requests-limit: 5
+
+  # Flutter and Dart packages from pubspec.yaml, grouped into one weekly PR
+  # so updates don't arrive as a stream of separate PRs.
+  - package-ecosystem: pub
+    directory: /
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 5
+    groups:
+      pub-dependencies:
+        patterns:
+          - "*"
