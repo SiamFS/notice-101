@@ -160,6 +160,42 @@ void main() {
       expectUnreadCount('২', chipLabel: 'অপঠিত');
     });
 
+    testWidgets('the language button names the language it switches to', (
+      tester,
+    ) async {
+      await pumpScreen(tester);
+      expect(find.text('বাং'), findsOneWidget);
+
+      await tester.tap(find.text('বাং'));
+      await tester.pumpAndSettle();
+      expect(find.text('বিজ্ঞপ্তি'), findsOneWidget);
+      expect(find.text('EN'), findsOneWidget);
+      expect(find.text('বাং'), findsNothing);
+
+      await tester.tap(find.text('EN'));
+      await tester.pumpAndSettle();
+      expect(find.text('Notices'), findsOneWidget);
+      expect(find.text('বাং'), findsOneWidget);
+    });
+
+    testWidgets('screen readers hear the language button as a full phrase', (
+      tester,
+    ) async {
+      final semantics = tester.ensureSemantics();
+      await pumpScreen(tester);
+
+      final button = find.ancestor(
+        of: find.text('বাং'),
+        matching: find.byType(IconButton),
+      );
+      // Read out from the tooltip; the short label itself is hidden.
+      final node = tester.getSemantics(button);
+      expect(node.tooltip, 'Switch to Bangla');
+      expect(node.label, isEmpty);
+      expect(find.bySemanticsLabel('বাং'), findsNothing);
+      semantics.dispose();
+    });
+
     testWidgets('chips wrap instead of overflowing at double text size', (
       tester,
     ) async {

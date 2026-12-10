@@ -186,8 +186,9 @@ class _Title extends ConsumerWidget {
   }
 }
 
-/// An icon rather than a word, so it stays the same small size in both
-/// languages and leaves room for "Mark all read".
+/// Shows the language a tap switches to, written in that language ("বাং"
+/// or "EN"), so its job is clear without the tooltip. Short enough to
+/// leave room for "Mark all read".
 class _LanguageButton extends StatelessWidget {
   const _LanguageButton();
 
@@ -196,7 +197,17 @@ class _LanguageButton extends StatelessWidget {
     final isBangla = context.locale == AppLocales.bangla;
     return IconButton(
       tooltip: context.tr('language.tooltip'),
-      icon: const Icon(Icons.translate),
+      // The tooltip already reads the full phrase to screen readers.
+      icon: ExcludeSemantics(
+        child: MediaQuery.withClampedTextScaling(
+          maxScaleFactor: _maxActionsTextScale,
+          child: Text(
+            context.tr('language.switchLabel'),
+            style: Theme.of(context).textTheme.labelLarge
+                ?.copyWith(fontWeight: FontWeight.w700),
+          ),
+        ),
+      ),
       onPressed: () =>
           context.setLocale(isBangla ? AppLocales.english : AppLocales.bangla),
     );
