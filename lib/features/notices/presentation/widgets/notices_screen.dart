@@ -7,16 +7,14 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/debug/debug_switches.dart';
 import '../../../../core/l10n/app_locales.dart';
-import '../../../../core/theme/app_spacing.dart';
-import '../view_models/notice_filter_view_model.dart';
 import '../view_models/notice_read_view_model.dart';
 import '../view_models/notices_view_model.dart';
 import 'debug_sheet.dart';
 import 'error_view.dart';
 import 'full_height_scroll_view.dart';
+import 'locale_fade_in.dart';
 import 'notices_list.dart';
 import 'notices_skeleton.dart';
-import 'unread_badge.dart';
 
 /// The app bar's own cap on its title's text size (Material's 1.34).
 const _maxActionsTextScale = 1.34;
@@ -63,22 +61,24 @@ class NoticesScreen extends ConsumerWidget {
       _ => (const NoticesSkeleton(), false),
     };
 
-    return Scaffold(
-      appBar: AppBar(
-        title: _Title(showUnreadCount: showsList),
-        actions: [
-          const _LanguageButton(),
-          // Like the chips, only for a list the student can see. Its text
-          // grows only as far as the app bar lets its title grow; past that
-          // it can't fit beside the title on a small phone.
-          if (showsList)
-            MediaQuery.withClampedTextScaling(
-              maxScaleFactor: _maxActionsTextScale,
-              child: const _MarkAllReadButton(),
-            ),
-        ],
+    return LocaleFadeIn(
+      child: Scaffold(
+        appBar: AppBar(
+          title: const _Title(),
+          actions: [
+            const _LanguageButton(),
+            // Like the chips, only for a list the student can see. Its text
+            // grows only as far as the app bar lets its title grow; past that
+            // it can't fit beside the title on a small phone.
+            if (showsList)
+              MediaQuery.withClampedTextScaling(
+                maxScaleFactor: _maxActionsTextScale,
+                child: const _MarkAllReadButton(),
+              ),
+          ],
+        ),
+        body: body,
       ),
-      body: body,
     );
   }
 }
@@ -164,32 +164,19 @@ class _MarkAllReadButton extends ConsumerWidget {
   }
 }
 
-/// "Notices" and, while the list is shown, the unread count beside it.
+/// "Notices". The unread count lives on the Unread chip only, next to the
+/// filter it counts.
 class _Title extends ConsumerWidget {
-  const _Title({required this.showUnreadCount});
-
-  /// Off during loading and errors, when the count would describe notices
-  /// the student can't see.
-  final bool showUnreadCount;
+  const _Title();
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final unreadCount = showUnreadCount ? ref.watch(unreadCountProvider) : 0;
     // Shrinks rather than cutting the title off when the actions leave
     // little room: a small phone with large text, or Bangla.
     final title = FittedBox(
       fit: BoxFit.scaleDown,
       alignment: AlignmentDirectional.centerStart,
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Text(context.tr('notices.title')),
-          if (unreadCount > 0) ...[
-            SizedBox(width: context.spacing.sm),
-            UnreadBadge(count: unreadCount),
-          ],
-        ],
-      ),
+      child: Text(context.tr('notices.title')),
     );
     if (!kDebugMode) return title;
     // A hidden way in, so nothing debug-only shows on screen or in
@@ -202,17 +189,46 @@ class _Title extends ConsumerWidget {
   }
 }
 
-/// An icon rather than a word, so it stays the same small size in both
-/// languages and leaves room for "Mark all read".
+/// Matches the screen's fade when the language changes.
+const _labelSwitchDuration = Duration(milliseconds: 200);
+
+/// Shows the language a tap switches to, written in that language ("বাং"
+/// or "EN"), so its job is clear without the tooltip. Short enough to
+/// leave room for "Mark all read".
 class _LanguageButton extends StatelessWidget {
   const _LanguageButton();
 
   @override
   Widget build(BuildContext context) {
     final isBangla = context.locale == AppLocales.bangla;
+    final label = context.tr('language.switchLabel');
     return IconButton(
       tooltip: context.tr('language.tooltip'),
-      icon: const Icon(Icons.translate),
+      // The tooltip already reads the full phrase to screen readers.
+      icon: ExcludeSemantics(
+        child: MediaQuery.withClampedTextScaling(
+          maxScaleFactor: _maxActionsTextScale,
+          // Only this small label animates; the screen has its own fade.
+          child: AnimatedSwitcher(
+            duration: MediaQuery.disableAnimationsOf(context)
+                ? Duration.zero
+                : _labelSwitchDuration,
+            transitionBuilder: (child, animation) => FadeTransition(
+              opacity: animation,
+              child: ScaleTransition(
+                scale: Tween(begin: 0.8, end: 1.0).animate(animation),
+                child: child,
+              ),
+            ),
+            child: Text(
+              label,
+              key: ValueKey(label),
+              style: Theme.of(context).textTheme.labelLarge
+                  ?.copyWith(fontWeight: FontWeight.w700),
+            ),
+          ),
+        ),
+      ),
       onPressed: () =>
           context.setLocale(isBangla ? AppLocales.english : AppLocales.bangla),
     );

@@ -11,6 +11,7 @@ import 'package:notice_101/features/notices/domain/repositories/notices_reposito
 import 'package:notice_101/features/notices/presentation/widgets/notice_card.dart';
 import 'package:notice_101/features/notices/presentation/widgets/notices_screen.dart';
 import 'package:notice_101/features/notices/presentation/widgets/notices_skeleton.dart';
+import 'package:notice_101/features/notices/presentation/widgets/unread_badge.dart';
 
 import '../../../../../testing/fakes/fake_notices_repository.dart';
 import '../../../../../testing/pump_app.dart';
@@ -53,6 +54,15 @@ void main() {
   Finder chip(String label) =>
       find.ancestor(of: find.text(label), matching: find.byType(ChoiceChip));
 
+  /// The unread count shows once, on the Unread chip, and nowhere else.
+  void expectUnreadCount(String count, {String chipLabel = 'Unread'}) {
+    expect(find.text(count), findsOneWidget);
+    expect(
+      find.descendant(of: chip(chipLabel), matching: find.text(count)),
+      findsOneWidget,
+    );
+  }
+
   Future<void> pullToRefresh(WidgetTester tester) async {
     await tester.fling(
       find.byType(Scrollable).first,
@@ -83,14 +93,38 @@ void main() {
   });
 
   group('list', () {
-    testWidgets('shows every notice and the unread count by the title', (
+    testWidgets('shows every notice and the unread count on the Unread chip', (
       tester,
     ) async {
       await pumpScreen(tester);
 
       expect(find.byType(NoticeCard), findsNWidgets(3));
-      // Once by the title, once on the Unread chip.
-      expect(find.text('2'), findsNWidgets(2));
+      expectUnreadCount('2');
+    });
+
+    testWidgets('the app bar has no unread count beside the title', (
+      tester,
+    ) async {
+      await pumpScreen(tester);
+
+      expect(
+        find.descendant(
+          of: find.byType(AppBar),
+          matching: find.byType(UnreadBadge),
+        ),
+        findsNothing,
+      );
+    });
+
+    testWidgets('screen readers hear the unread count as a phrase', (
+      tester,
+    ) async {
+      final semantics = tester.ensureSemantics();
+      await pumpScreen(tester);
+
+      // The chip merges its badge into one node: "Unread, 2 unread".
+      expect(tester.getSemantics(chip('Unread')).label, 'Unread\n2 unread');
+      semantics.dispose();
     });
 
     testWidgets('the Unread chip shows only unread notices', (tester) async {
@@ -123,7 +157,61 @@ void main() {
 
       expect(find.text('বিজ্ঞপ্তি'), findsOneWidget);
       expect(chip('অপঠিত'), findsOneWidget);
-      expect(find.text('২'), findsNWidgets(2));
+      expectUnreadCount('২', chipLabel: 'অপঠিত');
+    });
+
+    testWidgets('the language button names the language it switches to', (
+      tester,
+    ) async {
+      await pumpScreen(tester);
+      expect(find.text('বাং'), findsOneWidget);
+
+      await tester.tap(find.text('বাং'));
+      await tester.pumpAndSettle();
+      expect(find.text('বিজ্ঞপ্তি'), findsOneWidget);
+      expect(find.text('EN'), findsOneWidget);
+      expect(find.text('বাং'), findsNothing);
+
+      await tester.tap(find.text('EN'));
+      await tester.pumpAndSettle();
+      expect(find.text('Notices'), findsOneWidget);
+      expect(find.text('বাং'), findsOneWidget);
+    });
+
+    testWidgets('an open notice stays open through the language switch', (
+      tester,
+    ) async {
+      await pumpScreen(tester);
+      await tester.tap(find.text('Exam routine published'));
+      await tester.pumpAndSettle();
+      expect(find.text('The routine for the final exams is out.'), findsOne);
+
+      await tester.tap(find.text('বাং'));
+      await tester.pumpAndSettle();
+
+      // Only an open card shows its body, now in Bangla.
+      expect(
+        find.text('ফাইনাল পরীক্ষার রুটিন প্রকাশ করা হয়েছে।'),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('screen readers hear the language button as a full phrase', (
+      tester,
+    ) async {
+      final semantics = tester.ensureSemantics();
+      await pumpScreen(tester);
+
+      final button = find.ancestor(
+        of: find.text('বাং'),
+        matching: find.byType(IconButton),
+      );
+      // Read out from the tooltip; the short label itself is hidden.
+      final node = tester.getSemantics(button);
+      expect(node.tooltip, 'Switch to Bangla');
+      expect(node.label, isEmpty);
+      expect(find.bySemanticsLabel('বাং'), findsNothing);
+      semantics.dispose();
     });
 
     testWidgets('chips wrap instead of overflowing at double text size', (
@@ -275,7 +363,7 @@ void main() {
       repository.holdFetch!.complete();
       await tester.pumpAndSettle();
       expect(find.byType(NoticeCard), findsNWidgets(3));
-      expect(find.text('2'), findsNWidgets(2));
+      expectUnreadCount('2');
     });
 
     testWidgets('the selected filter survives a refresh', (tester) async {
@@ -310,12 +398,12 @@ void main() {
       // Before the save has finished.
       expect(find.text(body), findsOneWidget);
       expect(find.text('New'), findsOneWidget);
-      expect(find.text('1'), findsNWidgets(2));
+      expectUnreadCount('1');
 
       repository.holdSave!.complete();
       await tester.pumpAndSettle();
       expect(repository.markReadCalls, ['a']);
-      expect(find.text('1'), findsNWidgets(2));
+      expectUnreadCount('1');
     });
 
     testWidgets('a quick second tap closes the notice without a request', (
@@ -341,7 +429,7 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text('New'), findsNWidgets(2));
-      expect(find.text('2'), findsNWidgets(2));
+      expectUnreadCount('2');
       expect(find.text(body), findsNothing, reason: 'the card closes again');
       expect(find.text("Couldn't mark as read"), findsOneWidget);
 
@@ -549,7 +637,7 @@ void main() {
 
       expect(find.byType(NoticeCard), findsNWidgets(3));
       expect(newLabelOf('Exam routine published'), findsNothing);
-      expect(find.text('1'), findsNWidgets(2));
+      expectUnreadCount('1');
       expect(find.text('Marked as read'), findsOneWidget);
 
       await tester.tap(find.text('UNDO'));
@@ -557,7 +645,7 @@ void main() {
 
       expect(repository.markUnreadCalls, ['a']);
       expect(newLabelOf('Exam routine published'), findsOneWidget);
-      expect(find.text('2'), findsNWidgets(2));
+      expectUnreadCount('2');
     });
 
     testWidgets('a read notice swiped the other way becomes unread', (
@@ -569,7 +657,7 @@ void main() {
 
       expect(repository.markUnreadCalls, ['c']);
       expect(newLabelOf('Holiday notice'), findsOneWidget);
-      expect(find.text('3'), findsNWidgets(2));
+      expectUnreadCount('3');
       expect(find.text('Marked as unread'), findsOneWidget);
     });
 

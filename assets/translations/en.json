@@ -8,7 +8,8 @@
     "markAllRead": "Mark all read"
   },
   "language": {
-    "tooltip": "Switch to Bangla"
+    "tooltip": "Switch to Bangla",
+    "switchLabel": "বাং"
   },
   "filters": {
     "all": "All",
