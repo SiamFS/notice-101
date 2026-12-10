@@ -8,19 +8,19 @@ part of 'dio_provider.dart';
 
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // ignore_for_file: type=lint, type=warning
-/// The shared Dio client. `main.dart` overrides it to attach the mock API;
-/// a real backend would only drop that override.
+/// The shared Dio client. `config/dependencies.dart` overrides it to attach
+/// the mock API; a real backend would only drop that override.
 
 @ProviderFor(dio)
 final dioProvider = DioProvider._();
 
-/// The shared Dio client. `main.dart` overrides it to attach the mock API;
-/// a real backend would only drop that override.
+/// The shared Dio client. `config/dependencies.dart` overrides it to attach
+/// the mock API; a real backend would only drop that override.
 
 final class DioProvider extends $FunctionalProvider<Dio, Dio, Dio>
     with $Provider<Dio> {
-  /// The shared Dio client. `main.dart` overrides it to attach the mock API;
-  /// a real backend would only drop that override.
+  /// The shared Dio client. `config/dependencies.dart` overrides it to attach
+  /// the mock API; a real backend would only drop that override.
   DioProvider._()
     : super(
         from: null,

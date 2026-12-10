@@ -8,32 +8,29 @@ part of 'router.dart';
 
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // ignore_for_file: type=lint, type=warning
-/// The app has one screen, so one route. go_router is kept because the brief
-/// asks for it, and it makes deep links easy to add later.
+/// The app has one screen, so one route. Going through go_router anyway
+/// keeps deep links easy to add later.
 ///
-/// Provided rather than a global, so each app start (and each test) gets its
-/// own router and navigation state (Flutter architecture recommendations:
-/// "Use dependency injection").
+/// A provider rather than a global, so each app start and each test gets
+/// its own router, disposed with its container.
 
 @ProviderFor(router)
 final routerProvider = RouterProvider._();
 
-/// The app has one screen, so one route. go_router is kept because the brief
-/// asks for it, and it makes deep links easy to add later.
+/// The app has one screen, so one route. Going through go_router anyway
+/// keeps deep links easy to add later.
 ///
-/// Provided rather than a global, so each app start (and each test) gets its
-/// own router and navigation state (Flutter architecture recommendations:
-/// "Use dependency injection").
+/// A provider rather than a global, so each app start and each test gets
+/// its own router, disposed with its container.
 
 final class RouterProvider
     extends $FunctionalProvider<GoRouter, GoRouter, GoRouter>
     with $Provider<GoRouter> {
-  /// The app has one screen, so one route. go_router is kept because the brief
-  /// asks for it, and it makes deep links easy to add later.
+  /// The app has one screen, so one route. Going through go_router anyway
+  /// keeps deep links easy to add later.
   ///
-  /// Provided rather than a global, so each app start (and each test) gets its
-  /// own router and navigation state (Flutter architecture recommendations:
-  /// "Use dependency injection").
+  /// A provider rather than a global, so each app start and each test gets
+  /// its own router, disposed with its container.
   RouterProvider._()
     : super(
         from: null,

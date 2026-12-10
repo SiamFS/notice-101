@@ -9,15 +9,17 @@ part of 'notices_repository.dart';
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // ignore_for_file: type=lint, type=warning
 /// Declared next to the interface so presentation can read it without
-/// importing the data layer. `main.dart` overrides it with the real
-/// implementation; reaching this body means that override is missing.
+/// importing the data layer. `config/dependencies.dart` overrides it with
+/// the real implementation; reaching this body means that override is
+/// missing.
 
 @ProviderFor(noticesRepository)
 final noticesRepositoryProvider = NoticesRepositoryProvider._();
 
 /// Declared next to the interface so presentation can read it without
-/// importing the data layer. `main.dart` overrides it with the real
-/// implementation; reaching this body means that override is missing.
+/// importing the data layer. `config/dependencies.dart` overrides it with
+/// the real implementation; reaching this body means that override is
+/// missing.
 
 final class NoticesRepositoryProvider
     extends
@@ -28,8 +30,9 @@ final class NoticesRepositoryProvider
         >
     with $Provider<NoticesRepository> {
   /// Declared next to the interface so presentation can read it without
-  /// importing the data layer. `main.dart` overrides it with the real
-  /// implementation; reaching this body means that override is missing.
+  /// importing the data layer. `config/dependencies.dart` overrides it with
+  /// the real implementation; reaching this body means that override is
+  /// missing.
   NoticesRepositoryProvider._()
     : super(
         from: null,
