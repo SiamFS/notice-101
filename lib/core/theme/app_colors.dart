@@ -49,7 +49,9 @@ class AppColors extends ThemeExtension<AppColors> {
     skeleton: Color(0xFF2A3A44),
     snackbarBackground: Color(0xFFE3EEF2),
     snackbarForeground: AppPalette.ink,
-    snackbarAction: Color(0xFFB86E00),
+    // Darker amber so RETRY keeps 5.1:1 contrast on the light snackbar
+    // (WCAG AA needs 4.5:1 for normal text).
+    snackbarAction: Color(0xFF8F5500),
   );
 
   /// The "New" label on unread notices.

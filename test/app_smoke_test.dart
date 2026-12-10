@@ -1,6 +1,7 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:notice_101/app/app.dart';
 import 'package:notice_101/core/l10n/app_locales.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -34,5 +35,12 @@ void main() {
 
     expect(find.text('বিজ্ঞপ্তি'), findsOneWidget);
     expect(find.text('EN'), findsOneWidget);
+
+    // app.dart wires material_ui's localization delegates by hand (see the
+    // comment there). If that wiring breaks, Material widgets lose their
+    // Bangla strings, so check they resolve.
+    final context = tester.element(find.byType(Scaffold));
+    expect(MaterialLocalizations.of(context), isNotNull);
+    expect(Localizations.localeOf(context), AppLocales.bangla);
   });
 }
