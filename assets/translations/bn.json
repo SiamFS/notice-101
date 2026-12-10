@@ -25,6 +25,10 @@
     "expandHint": "পুরো বিজ্ঞপ্তি দেখুন",
     "collapseHint": "বিজ্ঞপ্তি ছোট করুন"
   },
+  "attachment": {
+    "open": "সংযুক্তি খুলুন",
+    "openFailed": "সংযুক্তি খোলা যায়নি"
+  },
   "badge": {
     "unread": "{count}টি অপঠিত"
   },

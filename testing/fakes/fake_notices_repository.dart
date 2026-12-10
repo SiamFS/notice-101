@@ -18,6 +18,7 @@ Notice testNotice({
   String bodyBn = 'ফাইনাল পরীক্ষার রুটিন প্রকাশ করা হয়েছে।',
   Duration age = const Duration(hours: 2),
   bool isRead = false,
+  Uri? link,
 }) {
   return Notice(
     id: id,
@@ -28,6 +29,7 @@ Notice testNotice({
     bodyBn: bodyBn,
     publishedAt: testServerTime.subtract(age),
     isRead: isRead,
+    link: link,
   );
 }
 

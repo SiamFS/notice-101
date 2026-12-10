@@ -44,6 +44,35 @@ void main() {
     expect(notice.link, isNull);
   });
 
+  group('attachmentName', () {
+    String? nameOf(String link) =>
+        notice.copyWith(link: Uri.parse(link)).attachmentName;
+
+    test('is null without a link', () {
+      expect(notice.attachmentName, isNull);
+    });
+
+    test('is the file name at the end of the link, decoded', () {
+      expect(
+        nameOf('https://example.com/notices/exam-routine.pdf'),
+        'exam-routine.pdf',
+      );
+      expect(
+        nameOf('https://example.com/files/Model%20Test.pdf'),
+        'Model Test.pdf',
+      );
+    });
+
+    test('ignores a trailing slash and the query', () {
+      expect(nameOf('https://example.com/notices/routine/?v=2'), 'routine');
+    });
+
+    test('falls back to the host when the link has no path', () {
+      expect(nameOf('https://example.com'), 'example.com');
+      expect(nameOf('https://example.com/'), 'example.com');
+    });
+  });
+
   test('copyWith changes only the read flag', () {
     final read = notice.copyWith(isRead: true);
 

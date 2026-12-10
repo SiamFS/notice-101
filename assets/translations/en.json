@@ -25,6 +25,10 @@
     "expandHint": "Show full notice",
     "collapseHint": "Hide full notice"
   },
+  "attachment": {
+    "open": "Open attachment",
+    "openFailed": "Couldn't open the attachment"
+  },
   "badge": {
     "unread": "{count} unread"
   },
