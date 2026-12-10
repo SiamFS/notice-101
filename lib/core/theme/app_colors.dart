@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
-/// Brand palette from the brief (Design direction → Suggested palette).
+/// The four brand colours, plus the amber the wireframe uses for RETRY.
 ///
 /// Only the theme files read these. Widgets use `colorScheme` or
 /// `context.appColors`, never these constants directly.
@@ -10,8 +10,8 @@ abstract final class AppPalette {
   static const ink = Color(0xFF0F2530);
   static const danger = Color(0xFFE5484D);
 
-  /// Amber used for the snackbar's RETRY in the wireframe. It is not one of
-  /// the four palette colours, so it is documented in README → Key decisions.
+  /// Not one of the four brand colours: the wireframe draws the snackbar's
+  /// RETRY in amber, so it gets its own token instead of a literal.
   static const amber = Color(0xFFF5A524);
 }
 
