@@ -4,7 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../../core/l10n/app_locales.dart';
 
 /// The single screen of the app. For now it only shows the header and the
-/// language toggle; the list and its states arrive in feature/notices-ui.
+/// language toggle.
 class NoticesScreen extends StatelessWidget {
   const NoticesScreen({super.key});
 

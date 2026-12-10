@@ -5,7 +5,7 @@ import 'app_spacing.dart';
 
 /// Light and dark themes built from the brief's palette.
 ///
-/// Built once at startup (top-level `final`), not on every rebuild.
+/// `static final`, so each theme is built once, not on every rebuild.
 abstract final class AppTheme {
   static final ThemeData light = _build(
     colorScheme: ColorScheme.fromSeed(seedColor: AppPalette.primary).copyWith(

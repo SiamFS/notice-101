@@ -11,19 +11,24 @@ on:
 permissions:
   contents: read
 
-# A newer push to the same branch makes the older run pointless.
+# A newer push to a PR makes the older run pointless. Runs on main are
+# never cancelled, so every merged commit gets a full result.
 concurrency:
   group: ci-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
-# Checks only: format, analyze, test and generated-file freshness.
-# No build or deploy steps.
+# Two jobs run side by side: the Dart checks, and a debug Android build
+# that catches native problems the Dart tools can't see. Nothing is
+# signed, uploaded or deployed.
 jobs:
   check:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # Nothing here pushes, so don't leave the token in .git/config.
+          persist-credentials: false
 
       - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2.23.0
         with:
@@ -32,19 +37,58 @@ jobs:
           channel: stable
           cache: true
 
+      # Fails if pubspec.lock is out of date, so CI tests exactly the
+      # versions that were committed.
       - name: Install dependencies
-        run: flutter pub get
+        run: flutter pub get --enforce-lockfile
 
       - name: Check formatting
         run: dart format --output=none --set-exit-if-changed .
 
+      # Generated files are committed. Any change or new file after a fresh
+      # build means someone forgot to run build_runner.
       - name: Check generated code is up to date
         run: |
           dart run build_runner build --delete-conflicting-outputs
-          git diff --exit-code -- '*.g.dart' '*.freezed.dart'
+          if [ -n "$(git status --porcelain)" ]; then
+            git status --porcelain
+            git diff
+            exit 1
+          fi
 
       - name: Analyze
         run: flutter analyze
 
+      # Random order catches tests that only pass because of what an
+      # earlier test left behind. The seed is printed in the log, so a
+      # failure can be replayed locally with the same order.
       - name: Test
-        run: flutter test
+        run: flutter test --test-randomize-ordering-seed random
+
+  # Analyze and tests only cover Dart. This catches Gradle, plugin minSdk
+  # and manifest problems before a reviewer tries the app on a phone.
+  android-build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: 21
+          cache: gradle
+
+      - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2.23.0
+        with:
+          flutter-version: 3.50.2
+          channel: stable
+          cache: true
+
+      - name: Install dependencies
+        run: flutter pub get --enforce-lockfile
+
+      - name: Build debug APK
+        run: flutter build apk --debug
