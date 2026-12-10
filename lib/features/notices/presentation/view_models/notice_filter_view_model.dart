@@ -1,9 +1,9 @@
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 import '../../domain/models/notice.dart';
 import '../../domain/models/notice_category.dart';
-import 'notices_view_model.dart';
+import 'expanded_notices_view_model.dart';
+import 'notice_read_view_model.dart';
 
 part 'notice_filter_view_model.g.dart';
 
@@ -66,22 +66,35 @@ class NoticeFilterViewModel extends _$NoticeFilterViewModel {
   @override
   NoticeFilter build() => const AllFilter();
 
-  void select(NoticeFilter filter) => state = filter;
+  void select(NoticeFilter filter) {
+    // Opening a card marks it read, so a card opened under another filter
+    // doesn't belong under Unread. Closing them means the open cards there
+    // are only ones opened there.
+    if (filter is UnreadFilter && state is! UnreadFilter) {
+      ref.read(expandedNoticesViewModelProvider.notifier).collapseAll();
+    }
+    state = filter;
+  }
 }
 
 /// The notices the list shows under the selected filter, in feed order.
 /// Null until the feed has loaded, so the screen can tell "nothing loaded
 /// yet" from "nothing matches".
+///
+/// Under Unread a notice opened there stays listed after it becomes read,
+/// so it doesn't vanish while the student is reading it. It leaves once
+/// closed.
 @riverpod
 List<Notice>? visibleNotices(Ref ref) {
-  final notices = ref.watch(
-    noticesViewModelProvider.select((feed) => feed.value?.notices),
-  );
+  final notices = ref.watch(displayedNoticesProvider);
   if (notices == null) return null;
   final filter = ref.watch(noticeFilterViewModelProvider);
+  final expanded = filter is UnreadFilter
+      ? ref.watch(expandedNoticesViewModelProvider)
+      : const <String>{};
   return [
     for (final notice in notices)
-      if (filter.matches(notice)) notice,
+      if (filter.matches(notice) || expanded.contains(notice.id)) notice,
   ];
 }
 
@@ -89,8 +102,6 @@ List<Notice>? visibleNotices(Ref ref) {
 /// from the list rather than stored, so it can never disagree with it.
 @riverpod
 int unreadCount(Ref ref) {
-  final notices = ref.watch(
-    noticesViewModelProvider.select((feed) => feed.value?.notices),
-  );
+  final notices = ref.watch(displayedNoticesProvider);
   return notices?.where((notice) => !notice.isRead).length ?? 0;
 }

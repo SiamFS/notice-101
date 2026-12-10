@@ -16,6 +16,15 @@ class ExpandedNoticesViewModel extends _$ExpandedNoticesViewModel {
   void toggle(String id) {
     state = state.contains(id) ? ({...state}..remove(id)) : {...state, id};
   }
+
+  void collapseAll() {
+    if (state.isNotEmpty) state = const {};
+  }
+
+  void collapse(Iterable<String> ids) {
+    if (!ids.any(state.contains)) return;
+    state = state.difference(ids.toSet());
+  }
 }
 
 /// Whether one notice is open, so a card rebuilds only when its own state

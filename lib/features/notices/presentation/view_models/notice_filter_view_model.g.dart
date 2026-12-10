@@ -57,7 +57,7 @@ final class NoticeFilterViewModelProvider
 }
 
 String _$noticeFilterViewModelHash() =>
-    r'b0d0088fe47db6e84c82457c4d38525b82f8724e';
+    r'ad655d571bd1cf9ab9f671afbc6fb478c6408628';
 
 /// The selected chip. Filtering happens on the loaded list, so switching
 /// chips is instant and sends no request.
@@ -86,6 +86,10 @@ abstract class _$NoticeFilterViewModel extends $Notifier<NoticeFilter> {
 /// The notices the list shows under the selected filter, in feed order.
 /// Null until the feed has loaded, so the screen can tell "nothing loaded
 /// yet" from "nothing matches".
+///
+/// Under Unread a notice opened there stays listed after it becomes read,
+/// so it doesn't vanish while the student is reading it. It leaves once
+/// closed.
 
 @ProviderFor(visibleNotices)
 final visibleNoticesProvider = VisibleNoticesProvider._();
@@ -93,6 +97,10 @@ final visibleNoticesProvider = VisibleNoticesProvider._();
 /// The notices the list shows under the selected filter, in feed order.
 /// Null until the feed has loaded, so the screen can tell "nothing loaded
 /// yet" from "nothing matches".
+///
+/// Under Unread a notice opened there stays listed after it becomes read,
+/// so it doesn't vanish while the student is reading it. It leaves once
+/// closed.
 
 final class VisibleNoticesProvider
     extends $FunctionalProvider<List<Notice>?, List<Notice>?, List<Notice>?>
@@ -100,6 +108,10 @@ final class VisibleNoticesProvider
   /// The notices the list shows under the selected filter, in feed order.
   /// Null until the feed has loaded, so the screen can tell "nothing loaded
   /// yet" from "nothing matches".
+  ///
+  /// Under Unread a notice opened there stays listed after it becomes read,
+  /// so it doesn't vanish while the student is reading it. It leaves once
+  /// closed.
   VisibleNoticesProvider._()
     : super(
         from: null,
@@ -133,7 +145,7 @@ final class VisibleNoticesProvider
   }
 }
 
-String _$visibleNoticesHash() => r'd5347382d480ca10b94d5b63133835a9e71ec37f';
+String _$visibleNoticesHash() => r'b5a5783dba6b7f703fed4dbd7f51319482cc5cd7';
 
 /// Unread notices across the whole feed, whatever the filter. Computed
 /// from the list rather than stored, so it can never disagree with it.
@@ -181,4 +193,4 @@ final class UnreadCountProvider extends $FunctionalProvider<int, int, int>
   }
 }
 
-String _$unreadCountHash() => r'ef425228bac53274f493eaa07066ecece18f9be5';
+String _$unreadCountHash() => r'28cf0af8d740c86439e58f7970c9e4c799161293';

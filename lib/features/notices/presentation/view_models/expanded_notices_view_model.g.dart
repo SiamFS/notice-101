@@ -57,7 +57,7 @@ final class ExpandedNoticesViewModelProvider
 }
 
 String _$expandedNoticesViewModelHash() =>
-    r'8320c897d303a6231064960fbdb3aa12e7ccbd31';
+    r'8b7568ab46656f3c02e74d8469d48d94d11261d4';
 
 /// IDs of the notices opened in place.
 ///

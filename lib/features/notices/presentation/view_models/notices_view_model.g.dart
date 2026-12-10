@@ -12,6 +12,10 @@ part of 'notices_view_model.dart';
 ///
 /// Errors are always a `Failure`, so the screen can show a kind message
 /// instead of raw error text.
+///
+/// Kept alive because the read layer (`NoticeReadViewModel`, kept alive)
+/// reads it, and a kept-alive provider must not use one that can be
+/// disposed. The app's only screen needs it for the whole run anyway.
 
 @ProviderFor(NoticesViewModel)
 final noticesViewModelProvider = NoticesViewModelProvider._();
@@ -20,19 +24,27 @@ final noticesViewModelProvider = NoticesViewModelProvider._();
 ///
 /// Errors are always a `Failure`, so the screen can show a kind message
 /// instead of raw error text.
+///
+/// Kept alive because the read layer (`NoticeReadViewModel`, kept alive)
+/// reads it, and a kept-alive provider must not use one that can be
+/// disposed. The app's only screen needs it for the whole run anyway.
 final class NoticesViewModelProvider
     extends $AsyncNotifierProvider<NoticesViewModel, NoticeFeed> {
   /// The notices screen's data: the loaded feed, or why it couldn't load.
   ///
   /// Errors are always a `Failure`, so the screen can show a kind message
   /// instead of raw error text.
+  ///
+  /// Kept alive because the read layer (`NoticeReadViewModel`, kept alive)
+  /// reads it, and a kept-alive provider must not use one that can be
+  /// disposed. The app's only screen needs it for the whole run anyway.
   NoticesViewModelProvider._()
     : super(
         from: null,
         argument: null,
         retry: null,
         name: r'noticesViewModelProvider',
-        isAutoDispose: true,
+        isAutoDispose: false,
         dependencies: null,
         $allTransitiveDependencies: null,
       );
@@ -45,12 +57,16 @@ final class NoticesViewModelProvider
   NoticesViewModel create() => NoticesViewModel();
 }
 
-String _$noticesViewModelHash() => r'940f623b7dce0908d99fcccb6a4c5edf04099b8d';
+String _$noticesViewModelHash() => r'e06b382e2acba28404dbbb86c1c7bcc8817cf10d';
 
 /// The notices screen's data: the loaded feed, or why it couldn't load.
 ///
 /// Errors are always a `Failure`, so the screen can show a kind message
 /// instead of raw error text.
+///
+/// Kept alive because the read layer (`NoticeReadViewModel`, kept alive)
+/// reads it, and a kept-alive provider must not use one that can be
+/// disposed. The app's only screen needs it for the whole run anyway.
 
 abstract class _$NoticesViewModel extends $AsyncNotifier<NoticeFeed> {
   FutureOr<NoticeFeed> build();

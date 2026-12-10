@@ -36,9 +36,12 @@ NoticeFeed testFeed(List<Notice> notices) =>
 
 /// A hand-written stand-in for the real repository.
 ///
-/// Set [failNextFetch] to make one fetch fail, or [holdFetch] to keep a fetch
-/// pending until the test completes it, so loading states can be checked
-/// without real waits.
+/// Set [failNextFetch] or [failNextSave] to make one call fail, or
+/// [holdFetch] / [holdSave] to keep calls pending until the test completes
+/// them, so loading and in-flight states can be checked without real waits.
+///
+/// A successful save changes [feed], as the real server would, so the next
+/// fetch returns the new read state.
 class FakeNoticesRepository implements NoticesRepository {
   FakeNoticesRepository({NoticeFeed? feed}) : feed = feed ?? testFeed([]);
 
@@ -46,6 +49,11 @@ class FakeNoticesRepository implements NoticesRepository {
   Failure? failNextFetch;
   Completer<void>? holdFetch;
   int fetchCount = 0;
+
+  Failure? failNextSave;
+  Completer<void>? holdSave;
+  final markReadCalls = <String>[];
+  final markAllReadCalls = <List<String>>[];
 
   @override
   Future<NoticeFeed> fetchNotices() async {
@@ -60,10 +68,31 @@ class FakeNoticesRepository implements NoticesRepository {
     return feed;
   }
 
-  // Saving read state isn't exercised by these tests yet.
   @override
-  Future<void> markRead(String id) => throw UnimplementedError();
+  Future<void> markRead(String id) async {
+    markReadCalls.add(id);
+    await _save((notice) => notice.id == id);
+  }
 
   @override
-  Future<void> markAllRead(Iterable<String> ids) => throw UnimplementedError();
+  Future<void> markAllRead(Iterable<String> ids) async {
+    markAllReadCalls.add(ids.toList());
+    await _save((_) => true);
+  }
+
+  Future<void> _save(bool Function(Notice notice) marks) async {
+    final hold = holdSave;
+    if (hold != null) await hold.future;
+    final failure = failNextSave;
+    if (failure != null) {
+      failNextSave = null;
+      throw failure;
+    }
+    feed = feed.copyWith(
+      notices: [
+        for (final notice in feed.notices)
+          marks(notice) ? notice.copyWith(isRead: true) : notice,
+      ],
+    );
+  }
 }
