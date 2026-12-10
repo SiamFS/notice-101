@@ -14,8 +14,8 @@ abstract interface class NoticesRepository {
   /// Marks one notice read on the server, then saves it on the phone.
   Future<void> markRead(String id);
 
-  /// Marks every notice read on the server, then saves [ids] (the notices
-  /// the user can see) on the phone.
+  /// Marks every notice read on the server, then saves [ids] (every loaded
+  /// notice) on the phone.
   Future<void> markAllRead(Iterable<String> ids);
 }
 

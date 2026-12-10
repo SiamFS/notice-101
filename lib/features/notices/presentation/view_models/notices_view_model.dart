@@ -10,7 +10,11 @@ part 'notices_view_model.g.dart';
 ///
 /// Errors are always a `Failure`, so the screen can show a kind message
 /// instead of raw error text.
-@riverpod
+///
+/// Kept alive because the read layer (`NoticeReadViewModel`, kept alive)
+/// reads it, and a kept-alive provider must not use one that can be
+/// disposed. The app's only screen needs it for the whole run anyway.
+@Riverpod(keepAlive: true)
 class NoticesViewModel extends _$NoticesViewModel {
   @override
   Future<NoticeFeed> build() =>
