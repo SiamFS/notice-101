@@ -80,7 +80,7 @@ void main() {
       expect(repository.markReadCalls, ['a']);
       expect(displayed('a').isRead, isTrue);
       expect(readState().pendingIds, isEmpty);
-      expect(readState().failure, isNull);
+      expect(readState().event, isNull);
     });
 
     test('rolls back, closes the card and reports a failed save', () async {
@@ -95,7 +95,7 @@ void main() {
       expect(isExpanded('a'), isFalse);
       expect(readState().pendingIds, isEmpty);
       expect(
-        readState().failure,
+        readState().event,
         isA<MarkReadFailed>().having((f) => f.id, 'id', 'a'),
       );
     });
@@ -155,9 +155,9 @@ void main() {
 
     test('each failure is a new event, even for the same notice', () async {
       await loaded();
-      final events = <ReadSaveFailure?>[];
+      final events = <NoticeReadEvent?>[];
       container.listen(
-        noticeReadViewModelProvider.select((state) => state.failure),
+        noticeReadViewModelProvider.select((state) => state.event),
         (_, next) => events.add(next),
       );
 
@@ -194,7 +194,7 @@ void main() {
       await releaseSave(hold);
 
       expect(displayed('a').isRead, isFalse);
-      expect(readState().failure, isA<MarkReadFailed>());
+      expect(readState().event, isA<MarkReadFailed>());
     });
 
     test('finishing after the app is gone does not throw', () async {
@@ -271,7 +271,7 @@ void main() {
       expect(displayed('c').isRead, isTrue);
       expect(isExpanded('a'), isFalse, reason: 'restored, so closed');
       expect(isExpanded('c'), isTrue, reason: 'was already read');
-      expect(readState().failure, isA<MarkAllReadFailed>());
+      expect(readState().event, isA<MarkAllReadFailed>());
       expect(container.read(canMarkAllReadProvider), isTrue);
     });
 
@@ -327,6 +327,241 @@ void main() {
       expect(container.read(canMarkAllReadProvider), isFalse);
       await viewModel().markAllRead();
       expect(repository.markAllReadCalls, isEmpty);
+    });
+  });
+
+  group('markUnread', () {
+    test('shows the notice unread at once and closes its card', () async {
+      await loaded();
+      container.read(expandedNoticesViewModelProvider.notifier).toggle('c');
+      final hold = repository.holdSave = Completer<void>();
+
+      unawaited(viewModel().markUnread('c'));
+
+      expect(displayed('c').isRead, isFalse);
+      expect(unread(), 3);
+      expect(isExpanded('c'), isFalse, reason: 'unread reads as closed');
+      expect(readState().pendingIds, {'c'});
+      await releaseSave(hold);
+    });
+
+    test('keeps it unread once the save succeeds', () async {
+      await loaded();
+
+      await viewModel().markUnread('c');
+
+      expect(repository.markUnreadCalls, ['c']);
+      expect(displayed('c').isRead, isFalse);
+      expect(readState().pendingIds, isEmpty);
+      expect(readState().event, isNull);
+    });
+
+    test('rolls back and reports a failed save', () async {
+      await loaded();
+      repository.failNextSave = const NetworkFailure();
+
+      await viewModel().markUnread('c');
+
+      expect(displayed('c').isRead, isTrue);
+      expect(unread(), 2);
+      expect(
+        readState().event,
+        isA<MarkUnreadFailed>().having((e) => e.id, 'id', 'c'),
+      );
+    });
+
+    test('a rollback restores what this phone had before', () async {
+      await loaded();
+      await viewModel().markRead('a');
+      repository.failNextSave = const NetworkFailure();
+
+      await viewModel().markUnread('a');
+
+      expect(displayed('a').isRead, isTrue, reason: 'read here before');
+    });
+
+    test('a notice that is already unread sends no request', () async {
+      await loaded();
+
+      await viewModel().markUnread('a');
+
+      expect(repository.markUnreadCalls, isEmpty);
+    });
+
+    test('an unknown notice sends no request', () async {
+      await loaded();
+
+      await viewModel().markUnread('missing');
+
+      expect(repository.markUnreadCalls, isEmpty);
+    });
+
+    test('a double call sends one request', () async {
+      await loaded();
+      final hold = repository.holdSave = Completer<void>();
+
+      unawaited(viewModel().markUnread('c'));
+      unawaited(viewModel().markUnread('c'));
+      await releaseSave(hold);
+
+      expect(repository.markUnreadCalls, ['c']);
+    });
+
+    test('a refresh during the save keeps the notice unread', () async {
+      await loaded();
+      final hold = repository.holdSave = Completer<void>();
+      unawaited(viewModel().markUnread('c'));
+
+      // The server hasn't saved yet, so the new feed still says read.
+      await container.read(noticesViewModelProvider.notifier).refresh();
+
+      expect(displayed('c').isRead, isFalse);
+      await releaseSave(hold);
+      expect(displayed('c').isRead, isFalse);
+    });
+
+    test('under Unread, a card opened there stays listed', () async {
+      await loaded();
+      container.listen(visibleNoticesProvider, (_, _) {});
+      container
+          .read(noticeFilterViewModelProvider.notifier)
+          .select(const UnreadFilter());
+      viewModel().openOrClose('a');
+      await pumpEventQueue();
+
+      await viewModel().markUnread('a');
+
+      final visible = container.read(visibleNoticesProvider)!;
+      expect(visible.map((notice) => notice.id), contains('a'));
+      expect(displayed('a').isRead, isFalse);
+    });
+  });
+
+  group('swipe', () {
+    test('an unread notice becomes read, and Undo is offered only once the '
+        'save succeeds', () async {
+      await loaded();
+      final hold = repository.holdSave = Completer<void>();
+
+      unawaited(viewModel().swipe('a'));
+
+      expect(displayed('a').isRead, isTrue);
+      expect(readState().event, isNull, reason: 'not saved yet');
+      await releaseSave(hold);
+      expect(repository.markReadCalls, ['a']);
+      expect(
+        readState().event,
+        isA<SwipeSaved>()
+            .having((e) => e.id, 'id', 'a')
+            .having((e) => e.isRead, 'isRead', isTrue),
+      );
+    });
+
+    test('a read notice becomes unread', () async {
+      await loaded();
+
+      await viewModel().swipe('c');
+
+      expect(repository.markUnreadCalls, ['c']);
+      expect(displayed('c').isRead, isFalse);
+      expect(
+        readState().event,
+        isA<SwipeSaved>()
+            .having((e) => e.id, 'id', 'c')
+            .having((e) => e.isRead, 'isRead', isFalse),
+      );
+    });
+
+    test('a failed swipe rolls back and offers Retry, not Undo', () async {
+      await loaded();
+      repository.failNextSave = const NetworkFailure();
+
+      await viewModel().swipe('c');
+
+      expect(displayed('c').isRead, isTrue);
+      expect(readState().event, isA<MarkUnreadFailed>());
+    });
+
+    test('Undo saves the opposite again', () async {
+      await loaded();
+      await viewModel().swipe('a');
+
+      await viewModel().markUnread('a');
+
+      expect(repository.markUnreadCalls, ['a']);
+      expect(displayed('a').isRead, isFalse);
+    });
+
+    test(
+      'Undo after a refresh already showed the change sends nothing',
+      () async {
+        await loaded();
+        await viewModel().swipe('a');
+        await viewModel().markRead('a');
+
+        expect(repository.markReadCalls, ['a'], reason: 'only the swipe');
+      },
+    );
+
+    test('swiping a notice that is saving sends nothing', () async {
+      await loaded();
+      final hold = repository.holdSave = Completer<void>();
+      unawaited(viewModel().markRead('a'));
+
+      await viewModel().swipe('a');
+
+      expect(repository.markUnreadCalls, isEmpty);
+      expect(displayed('a').isRead, isTrue);
+      await releaseSave(hold);
+      expect(repository.markReadCalls, ['a']);
+    });
+
+    test('swiping during mark all sends nothing', () async {
+      await loaded();
+      final hold = repository.holdSave = Completer<void>();
+      unawaited(viewModel().markAllRead());
+
+      await viewModel().swipe('a');
+
+      expect(repository.markUnreadCalls, isEmpty);
+      expect(repository.markReadCalls, isEmpty);
+      await releaseSave(hold);
+    });
+
+    test('an unknown notice sends nothing', () async {
+      await loaded();
+
+      await viewModel().swipe('missing');
+
+      expect(repository.markReadCalls, isEmpty);
+      expect(repository.markUnreadCalls, isEmpty);
+      expect(readState().event, isNull);
+    });
+
+    test('mark all read after a swipe to unread includes that notice, and '
+        'its failure puts it back to unread', () async {
+      await loaded();
+      await viewModel().swipe('c');
+      repository.failNextSave = const NetworkFailure();
+
+      await viewModel().markAllRead();
+
+      expect(displayed('c').isRead, isFalse);
+      expect(readState().event, isA<MarkAllReadFailed>());
+
+      await viewModel().markAllRead();
+      expect(unread(), 0);
+    });
+
+    test('finishing after the app is gone does not throw', () async {
+      await loaded();
+      final hold = repository.holdSave = Completer<void>();
+      final swipe = viewModel().swipe('a');
+
+      container.dispose();
+      hold.complete();
+
+      await expectLater(swipe, completes);
     });
   });
 }

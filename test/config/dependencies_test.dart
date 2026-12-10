@@ -63,6 +63,18 @@ void main() {
     expect(feed.notices.firstWhere((n) => n.id == 'n_001').isRead, isTrue);
   });
 
+  test('a notice that starts read and is marked unread stays unread after '
+      'an app restart', () async {
+    // n_002 is read in the mock data.
+    await startApp().read(noticesRepositoryProvider).markUnread('n_002');
+
+    final feed = await startApp()
+        .read(noticesRepositoryProvider)
+        .fetchNotices();
+
+    expect(feed.notices.firstWhere((n) => n.id == 'n_002').isRead, isFalse);
+  });
+
   test('the debug switch the UI sets is the one the mock API reads', () {
     final container = startApp();
     container.read(debugSwitchesProvider).failNextLoad = true;

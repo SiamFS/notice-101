@@ -73,6 +73,32 @@ void main() {
     );
   });
 
+  test('an http link is kept, with spaces around it trimmed', () {
+    final notice = NoticeApiModel.fromJson(
+      _noticeJson(link: '  http://example.com/a.pdf '),
+    ).toDomain();
+    expect(notice.link, Uri.parse('http://example.com/a.pdf'));
+  });
+
+  test('a link that is not an absolute web address becomes null', () {
+    // Each of these would make an attachment chip that can't open, or one
+    // that runs something other than a web page.
+    for (final link in [
+      'exam-routine.pdf',
+      '/notices/a.pdf',
+      'javascript:alert(1)',
+      'mailto:office@example.com',
+      'file:///sdcard/a.pdf',
+      'https://',
+    ]) {
+      expect(
+        NoticeApiModel.fromJson(_noticeJson(link: link)).toDomain().link,
+        isNull,
+        reason: link,
+      );
+    }
+  });
+
   test('a link that is not a valid URL becomes null', () {
     final notice = NoticeApiModel.fromJson(_noticeJson(link: 'http://[::1'))
         .toDomain();

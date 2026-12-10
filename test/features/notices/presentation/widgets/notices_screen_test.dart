@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/rendering.dart' show RenderParagraph;
+import 'package:flutter/semantics.dart' show CustomSemanticsAction;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:notice_101/core/l10n/app_locales.dart';
@@ -520,5 +521,128 @@ void main() {
         expect(paragraph.didExceedMaxLines, isFalse);
       });
     }
+  });
+
+  group('swiping', () {
+    Future<void> swipe(
+      WidgetTester tester,
+      String title, {
+      bool left = false,
+    }) async {
+      await tester.drag(find.text(title), Offset(left ? -500 : 500, 0));
+      await tester.pumpAndSettle();
+    }
+
+    Finder newLabelOf(String title) => find.descendant(
+      of: find.ancestor(
+        of: find.text(title),
+        matching: find.byType(NoticeCard),
+      ),
+      matching: find.text('New'),
+    );
+
+    testWidgets('an unread notice becomes read and stays in the list; Undo '
+        'makes it unread again', (tester) async {
+      await pumpScreen(tester);
+
+      await swipe(tester, 'Exam routine published');
+
+      expect(find.byType(NoticeCard), findsNWidgets(3));
+      expect(newLabelOf('Exam routine published'), findsNothing);
+      expect(find.text('1'), findsNWidgets(2));
+      expect(find.text('Marked as read'), findsOneWidget);
+
+      await tester.tap(find.text('UNDO'));
+      await tester.pumpAndSettle();
+
+      expect(repository.markUnreadCalls, ['a']);
+      expect(newLabelOf('Exam routine published'), findsOneWidget);
+      expect(find.text('2'), findsNWidgets(2));
+    });
+
+    testWidgets('a read notice swiped the other way becomes unread', (
+      tester,
+    ) async {
+      await pumpScreen(tester);
+
+      await swipe(tester, 'Holiday notice', left: true);
+
+      expect(repository.markUnreadCalls, ['c']);
+      expect(newLabelOf('Holiday notice'), findsOneWidget);
+      expect(find.text('3'), findsNWidgets(2));
+      expect(find.text('Marked as unread'), findsOneWidget);
+    });
+
+    testWidgets('Undo waits for the save, so it never races it', (
+      tester,
+    ) async {
+      repository.holdSave = Completer<void>();
+      await pumpScreen(tester);
+
+      await swipe(tester, 'Exam routine published');
+
+      expect(newLabelOf('Exam routine published'), findsNothing);
+      expect(find.text('UNDO'), findsNothing);
+
+      repository.holdSave!.complete();
+      await tester.pumpAndSettle();
+      expect(find.text('UNDO'), findsOneWidget);
+    });
+
+    testWidgets('a failed swipe rolls back, and Retry saves it', (
+      tester,
+    ) async {
+      repository.failNextSave = const NetworkFailure();
+      await pumpScreen(tester);
+
+      await swipe(tester, 'Holiday notice');
+
+      expect(newLabelOf('Holiday notice'), findsNothing);
+      expect(find.text("Couldn't mark as unread"), findsOneWidget);
+
+      await tester.tap(find.text('RETRY'));
+      await tester.pumpAndSettle();
+
+      expect(repository.markUnreadCalls, ['c', 'c']);
+      expect(newLabelOf('Holiday notice'), findsOneWidget);
+    });
+
+    testWidgets('under Unread, a notice swiped read leaves the list', (
+      tester,
+    ) async {
+      await pumpScreen(tester);
+      await tester.tap(chip('Unread'));
+      await tester.pumpAndSettle();
+
+      await swipe(tester, 'Exam routine published');
+
+      expect(find.text('Exam routine published'), findsNothing);
+      expect(find.byType(NoticeCard), findsOneWidget);
+    });
+
+    testWidgets('screen readers get the swipe as an action on the notice', (
+      tester,
+    ) async {
+      final semantics = tester.ensureSemantics();
+      await pumpScreen(tester);
+
+      tester.semantics.customAction(
+        find.semantics.byLabel(RegExp('Exam routine published')),
+        const CustomSemanticsAction(label: 'Mark as read'),
+      );
+      await tester.pumpAndSettle();
+
+      expect(repository.markReadCalls, ['a']);
+      expect(newLabelOf('Exam routine published'), findsNothing);
+
+      tester.semantics.customAction(
+        find.semantics.byLabel(RegExp('Holiday notice')),
+        const CustomSemanticsAction(label: 'Mark as unread'),
+      );
+      await tester.pumpAndSettle();
+
+      expect(repository.markUnreadCalls, ['c']);
+      semantics.dispose();
+    });
   });
 }

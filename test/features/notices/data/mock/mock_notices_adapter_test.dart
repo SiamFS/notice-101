@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:notice_101/core/debug/debug_switches.dart';
 import 'package:notice_101/core/network/dio_provider.dart';
 import 'package:notice_101/features/notices/data/mock/mock_notices_adapter.dart';
+import 'package:notice_101/features/notices/data/services/read_state_storage_service.dart';
 
 final _asset = File('assets/mock/notices.json').readAsStringSync();
 const _unreadInAsset = {'n_001', 'n_003', 'n_006', 'n_007', 'n_010'};
@@ -13,19 +14,19 @@ void main() {
   late DebugSwitches switches;
   late bool online;
   late int assetLoads;
-  late Set<String> savedReadIds;
+  late SavedReadState saved;
   late Dio dio;
 
   setUp(() {
     switches = DebugSwitches();
     online = true;
     assetLoads = 0;
-    savedReadIds = {};
+    saved = (read: <String>{}, unread: <String>{});
     dio = createDio(
       adapter: MockNoticesAdapter(
         switches: switches,
         isOnline: () async => online,
-        loadSavedReadIds: () async => savedReadIds,
+        loadSavedState: () async => saved,
         loadAsset: () async {
           assetLoads++;
           return _asset;
@@ -85,11 +86,20 @@ void main() {
     });
 
     test('notices saved as read on the device start out read', () async {
-      savedReadIds = {'n_001', 'n_003'};
+      saved = (read: {'n_001', 'n_003'}, unread: {});
 
       final unread = unreadIds(await getNotices());
 
       expect(unread, _unreadInAsset.difference({'n_001', 'n_003'}));
+    });
+
+    test('notices saved as unread on the device start out unread', () async {
+      // n_002 and n_004 are read in the JSON file; n_999 doesn't exist.
+      saved = (read: {}, unread: {'n_002', 'n_004', 'n_999'});
+
+      final unread = unreadIds(await getNotices());
+
+      expect(unread, {..._unreadInAsset, 'n_002', 'n_004'});
     });
 
     test('the JSON file is loaded once, even for parallel requests', () async {
@@ -105,7 +115,7 @@ void main() {
         adapter: MockNoticesAdapter(
           switches: switches,
           isOnline: () async => true,
-          loadSavedReadIds: () async => {},
+          loadSavedState: () async => (read: <String>{}, unread: <String>{}),
           loadAsset: () async {
             calls++;
             if (calls == 1) throw const FileSystemException('missing');
@@ -160,6 +170,41 @@ void main() {
     });
   });
 
+  group('POST /notices/{id}/unread', () {
+    test('marks one notice unread and the next GET shows it', () async {
+      final response = await dio.post<Map<String, dynamic>>(
+        '/notices/n_002/unread',
+      );
+
+      expect(response.statusCode, 200);
+      expect(response.data, {'id': 'n_002', 'is_read': false});
+      expect(unreadIds(await getNotices()), {..._unreadInAsset, 'n_002'});
+      expect(
+        (await getNotices(filter: 'unread')).map((n) => n['id']),
+        contains('n_002'),
+      );
+    });
+
+    test('an unknown id is a 404 and changes nothing', () async {
+      await expectLater(
+        dio.post<Object>('/notices/n_999/unread'),
+        throwsA(dioError(DioExceptionType.badResponse, status: 404)),
+      );
+      expect(unreadIds(await getNotices()), _unreadInAsset);
+    });
+
+    test('failNextSave fails it once and changes nothing', () async {
+      switches.failNextSave = true;
+
+      await expectLater(
+        dio.post<Object>('/notices/n_002/unread'),
+        throwsA(dioError(DioExceptionType.badResponse, status: 500)),
+      );
+      expect(switches.failNextSave, isFalse);
+      expect(unreadIds(await getNotices()), _unreadInAsset);
+    });
+  });
+
   group('POST /notices/read-all', () {
     test('marks every notice read and reports how many changed', () async {
       final response = await dio.post<Map<String, dynamic>>(
@@ -186,6 +231,7 @@ void main() {
       ('GET', '/unknown'),
       ('GET', '/notices/n_001/read'),
       ('GET', '/notices/read-all'),
+      ('GET', '/notices/n_001/unread'),
       ('POST', '/notices'),
       ('DELETE', '/notices'),
       ('POST', '/notices/n_001/read/extra'),
@@ -313,7 +359,7 @@ void main() {
         adapter: MockNoticesAdapter(
           switches: switches,
           isOnline: () async => true,
-          loadSavedReadIds: () async => {},
+          loadSavedState: () async => (read: <String>{}, unread: <String>{}),
           loadAsset: () async => _asset,
         ),
       );
@@ -333,7 +379,7 @@ void main() {
         adapter: MockNoticesAdapter(
           switches: switches,
           isOnline: () async => true,
-          loadSavedReadIds: () async => {},
+          loadSavedState: () async => (read: <String>{}, unread: <String>{}),
           loadAsset: () async => _asset,
         ),
       );

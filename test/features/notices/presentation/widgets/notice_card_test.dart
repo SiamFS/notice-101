@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:notice_101/core/l10n/app_locales.dart';
+import 'package:notice_101/core/links/link_launcher.dart';
 import 'package:notice_101/features/notices/domain/models/notice.dart';
 import 'package:notice_101/features/notices/domain/repositories/notices_repository.dart';
 import 'package:notice_101/features/notices/presentation/widgets/notice_card.dart';
@@ -16,6 +17,7 @@ void main() {
     Notice notice, {
     Locale locale = AppLocales.english,
     double textScale = 1,
+    LinkLauncher? launcher,
   }) => pumpApp(
     tester,
     Scaffold(
@@ -28,6 +30,8 @@ void main() {
       noticesRepositoryProvider.overrideWithValue(
         FakeNoticesRepository(feed: testFeed([notice])),
       ),
+      // Never the real launcher: a test must not open a browser.
+      linkLauncherProvider.overrideWithValue(launcher ?? (_) async => true),
     ],
     locale: locale,
     textScale: textScale,
@@ -131,5 +135,101 @@ void main() {
     await tester.tap(find.byType(NoticeCard));
     await tester.pumpAndSettle();
     expect(tester.takeException(), isNull);
+  });
+
+  group('attachment chip', () {
+    final link = Uri.parse('https://example.com/notices/exam-routine.pdf');
+    const body = 'The routine for the final exams is out.';
+
+    testWidgets('a notice with a link shows its file name, closed or open', (
+      tester,
+    ) async {
+      await pumpCard(tester, testNotice(link: link));
+      expect(find.text('exam-routine.pdf'), findsOneWidget);
+
+      await tester.tap(find.text('Exam routine published'));
+      await tester.pumpAndSettle();
+      expect(find.text(body), findsOneWidget);
+      expect(find.text('exam-routine.pdf'), findsOneWidget);
+    });
+
+    testWidgets('a notice without a link shows no chip', (tester) async {
+      await pumpCard(tester, testNotice());
+      expect(find.byType(ActionChip), findsNothing);
+    });
+
+    testWidgets('tapping it opens the link and leaves the card as it was', (
+      tester,
+    ) async {
+      final opened = <Uri>[];
+      await pumpCard(
+        tester,
+        testNotice(link: link),
+        launcher: (link) async {
+          opened.add(link);
+          return true;
+        },
+      );
+
+      await tester.tap(find.text('exam-routine.pdf'));
+      await tester.pumpAndSettle();
+
+      expect(opened, [link]);
+      // Not opened and still unread: only opening the notice marks it read.
+      expect(find.text(body), findsNothing);
+      expect(find.text('New'), findsOneWidget);
+    });
+
+    testWidgets('says so when nothing on the phone can open the link', (
+      tester,
+    ) async {
+      await pumpCard(
+        tester,
+        testNotice(link: link),
+        launcher: (_) async => false,
+      );
+
+      await tester.tap(find.text('exam-routine.pdf'));
+      await tester.pump();
+
+      expect(find.text("Couldn't open the attachment"), findsOneWidget);
+    });
+
+    testWidgets('screen readers reach it apart from the notice', (
+      tester,
+    ) async {
+      final semantics = tester.ensureSemantics();
+      await pumpCard(tester, testNotice(link: link));
+
+      expect(
+        find.semantics.byLabel(RegExp('exam-routine.pdf')),
+        findsOneWidget,
+      );
+      expect(
+        find.semantics.byLabel(RegExp('^Unread')),
+        findsOneWidget,
+        reason: 'the notice is still its own node',
+      );
+      semantics.dispose();
+    });
+
+    testWidgets('a long file name fits a small phone at double text size', (
+      tester,
+    ) async {
+      final longLink = Uri.parse(
+        'https://example.com/notices/'
+        'final-examination-routine-for-all-classes-and-sections-2026.pdf',
+      );
+      usePhoneScreen(tester);
+      for (final locale in [AppLocales.english, AppLocales.bangla]) {
+        await pumpCard(
+          tester,
+          testNotice(link: longLink),
+          locale: locale,
+          textScale: 2,
+        );
+        expect(tester.takeException(), isNull, reason: '$locale');
+      }
+    });
   });
 }

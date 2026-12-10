@@ -7,12 +7,16 @@ part 'notices_repository.g.dart';
 /// Where notices come from and where read state is saved. Every method
 /// throws a `Failure` (see failures.dart) and nothing else.
 abstract interface class NoticesRepository {
-  /// Loads every notice. A notice is read if the server says so or the
-  /// phone has saved it as read.
+  /// Loads every notice. A notice the phone has saved as unread is unread;
+  /// otherwise it is read if the server says so or the phone has saved it
+  /// as read.
   Future<NoticeFeed> fetchNotices();
 
   /// Marks one notice read on the server, then saves it on the phone.
   Future<void> markRead(String id);
+
+  /// Marks one notice unread on the server, then saves it on the phone.
+  Future<void> markUnread(String id);
 
   /// Marks every notice read on the server, then saves [ids] (every loaded
   /// notice) on the phone.

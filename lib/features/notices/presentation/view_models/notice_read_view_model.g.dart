@@ -8,30 +8,33 @@ part of 'notice_read_view_model.dart';
 
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // ignore_for_file: type=lint, type=warning
-/// Marks notices read optimistically and rolls back a failed save.
+/// Marks notices read or unread optimistically and rolls back a failed
+/// save.
 ///
 /// Kept apart from the feed and alive for the whole run, because pull to
 /// refresh rebuilds the feed: a refresh during a save must neither undo the
-/// optimistic read (the server may still say unread) nor stop the save from
-/// rolling back if it fails.
+/// optimistic change (the server may still say otherwise) nor stop the save
+/// from rolling back if it fails.
 
 @ProviderFor(NoticeReadViewModel)
 final noticeReadViewModelProvider = NoticeReadViewModelProvider._();
 
-/// Marks notices read optimistically and rolls back a failed save.
+/// Marks notices read or unread optimistically and rolls back a failed
+/// save.
 ///
 /// Kept apart from the feed and alive for the whole run, because pull to
 /// refresh rebuilds the feed: a refresh during a save must neither undo the
-/// optimistic read (the server may still say unread) nor stop the save from
-/// rolling back if it fails.
+/// optimistic change (the server may still say otherwise) nor stop the save
+/// from rolling back if it fails.
 final class NoticeReadViewModelProvider
     extends $NotifierProvider<NoticeReadViewModel, NoticeReadState> {
-  /// Marks notices read optimistically and rolls back a failed save.
+  /// Marks notices read or unread optimistically and rolls back a failed
+  /// save.
   ///
   /// Kept apart from the feed and alive for the whole run, because pull to
   /// refresh rebuilds the feed: a refresh during a save must neither undo the
-  /// optimistic read (the server may still say unread) nor stop the save from
-  /// rolling back if it fails.
+  /// optimistic change (the server may still say otherwise) nor stop the save
+  /// from rolling back if it fails.
   NoticeReadViewModelProvider._()
     : super(
         from: null,
@@ -60,14 +63,15 @@ final class NoticeReadViewModelProvider
 }
 
 String _$noticeReadViewModelHash() =>
-    r'80dad3308442f3b9f80de6e8b0a64ea536306fa6';
+    r'07ced32b801676ffcf67c1885e39699b99d37d07';
 
-/// Marks notices read optimistically and rolls back a failed save.
+/// Marks notices read or unread optimistically and rolls back a failed
+/// save.
 ///
 /// Kept apart from the feed and alive for the whole run, because pull to
 /// refresh rebuilds the feed: a refresh during a save must neither undo the
-/// optimistic read (the server may still say unread) nor stop the save from
-/// rolling back if it fails.
+/// optimistic change (the server may still say otherwise) nor stop the save
+/// from rolling back if it fails.
 
 abstract class _$NoticeReadViewModel extends $Notifier<NoticeReadState> {
   NoticeReadState build();
@@ -87,20 +91,20 @@ abstract class _$NoticeReadViewModel extends $Notifier<NoticeReadState> {
   }
 }
 
-/// The feed's notices with this phone's reads applied. Null until the feed
-/// has loaded. The list, the filters and the badges all read this.
+/// The feed's notices with this phone's changes applied. Null until the
+/// feed has loaded. The list, the filters and the badges all read this.
 
 @ProviderFor(displayedNotices)
 final displayedNoticesProvider = DisplayedNoticesProvider._();
 
-/// The feed's notices with this phone's reads applied. Null until the feed
-/// has loaded. The list, the filters and the badges all read this.
+/// The feed's notices with this phone's changes applied. Null until the
+/// feed has loaded. The list, the filters and the badges all read this.
 
 final class DisplayedNoticesProvider
     extends $FunctionalProvider<List<Notice>?, List<Notice>?, List<Notice>?>
     with $Provider<List<Notice>?> {
-  /// The feed's notices with this phone's reads applied. Null until the feed
-  /// has loaded. The list, the filters and the badges all read this.
+  /// The feed's notices with this phone's changes applied. Null until the
+  /// feed has loaded. The list, the filters and the badges all read this.
   DisplayedNoticesProvider._()
     : super(
         from: null,
@@ -134,7 +138,7 @@ final class DisplayedNoticesProvider
   }
 }
 
-String _$displayedNoticesHash() => r'688e089280706c8553c956e4e6d562d040ee869f';
+String _$displayedNoticesHash() => r'8f08a33950d76b6fd3ddd7214468358b134bf57f';
 
 /// Whether "Mark all read" can run: something is unread and no save is in
 /// flight.

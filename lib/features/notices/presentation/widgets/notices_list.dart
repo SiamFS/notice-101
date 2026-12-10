@@ -1,14 +1,18 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/theme/app_spacing.dart';
 import '../view_models/notice_filter_view_model.dart';
+import '../view_models/notice_read_view_model.dart';
 import '../view_models/notices_view_model.dart';
 import 'caught_up_view.dart';
 import 'empty_view.dart';
 import 'filter_chips_bar.dart';
 import 'full_height_scroll_view.dart';
 import 'notice_card.dart';
+import 'swipe_background.dart';
 
 /// The loaded screen: chips, then the notices that match them.
 ///
@@ -62,10 +66,30 @@ class NoticesList extends ConsumerWidget {
               separatorBuilder: (_, _) => SizedBox(height: spacing.sm),
               itemBuilder: (context, index) {
                 final notice = notices[index];
-                return NoticeCard(
+                return Dismissible(
                   key: ValueKey(notice.id),
-                  notice: notice,
-                  serverTime: feed.serverTime,
+                  background: SwipeBackground(
+                    isRead: notice.isRead,
+                    alignment: AlignmentDirectional.centerStart,
+                  ),
+                  secondaryBackground: SwipeBackground(
+                    isRead: notice.isRead,
+                    alignment: AlignmentDirectional.centerEnd,
+                  ),
+                  // A swipe either way flips read and unread. The card
+                  // springs back: it never leaves the list by being swiped.
+                  confirmDismiss: (_) async {
+                    unawaited(
+                      ref
+                          .read(noticeReadViewModelProvider.notifier)
+                          .swipe(notice.id),
+                    );
+                    return false;
+                  },
+                  child: NoticeCard(
+                    notice: notice,
+                    serverTime: feed.serverTime,
+                  ),
                 );
               },
             ),

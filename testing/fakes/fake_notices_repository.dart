@@ -18,6 +18,7 @@ Notice testNotice({
   String bodyBn = 'ফাইনাল পরীক্ষার রুটিন প্রকাশ করা হয়েছে।',
   Duration age = const Duration(hours: 2),
   bool isRead = false,
+  Uri? link,
 }) {
   return Notice(
     id: id,
@@ -28,6 +29,7 @@ Notice testNotice({
     bodyBn: bodyBn,
     publishedAt: testServerTime.subtract(age),
     isRead: isRead,
+    link: link,
   );
 }
 
@@ -53,6 +55,7 @@ class FakeNoticesRepository implements NoticesRepository {
   Failure? failNextSave;
   Completer<void>? holdSave;
   final markReadCalls = <String>[];
+  final markUnreadCalls = <String>[];
   final markAllReadCalls = <List<String>>[];
 
   @override
@@ -75,12 +78,21 @@ class FakeNoticesRepository implements NoticesRepository {
   }
 
   @override
+  Future<void> markUnread(String id) async {
+    markUnreadCalls.add(id);
+    await _save((notice) => notice.id == id, isRead: false);
+  }
+
+  @override
   Future<void> markAllRead(Iterable<String> ids) async {
     markAllReadCalls.add(ids.toList());
     await _save((_) => true);
   }
 
-  Future<void> _save(bool Function(Notice notice) marks) async {
+  Future<void> _save(
+    bool Function(Notice notice) marks, {
+    bool isRead = true,
+  }) async {
     final hold = holdSave;
     if (hold != null) await hold.future;
     final failure = failNextSave;
@@ -91,7 +103,7 @@ class FakeNoticesRepository implements NoticesRepository {
     feed = feed.copyWith(
       notices: [
         for (final notice in feed.notices)
-          marks(notice) ? notice.copyWith(isRead: true) : notice,
+          marks(notice) ? notice.copyWith(isRead: isRead) : notice,
       ],
     );
   }

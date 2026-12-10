@@ -4,6 +4,7 @@ import 'package:dio/dio.dart';
 import 'package:flutter/services.dart';
 
 import '../../../../core/debug/debug_switches.dart';
+import '../services/read_state_storage_service.dart';
 
 /// How long every mock call takes: 5 s, as the brief asks, so the loading
 /// skeleton is easy to see. (One line of the brief says half a second; the
@@ -18,8 +19,8 @@ const _assetPath = 'assets/mock/notices.json';
 ///
 /// It reads `assets/mock/notices.json` once and keeps read flags in memory:
 /// after a successful save, the next GET returns the new state. On startup
-/// it also takes the IDs the phone has saved as read, so the server and the
-/// phone agree after an app restart.
+/// it also takes what the phone has saved as read or unread, so the server
+/// and the phone agree after an app restart.
 ///
 /// Failures only come from the debug switches (one failed load or save) and
 /// from having no network connection.
@@ -27,14 +28,14 @@ class MockNoticesAdapter implements HttpClientAdapter {
   MockNoticesAdapter({
     required this._switches,
     required this._isOnline,
-    required this._loadSavedReadIds,
+    required this._loadSavedState,
     Future<String> Function()? loadAsset,
     this.delay = kMockDelay,
   }) : _loadAsset = loadAsset ?? (() => rootBundle.loadString(_assetPath));
 
   final DebugSwitches _switches;
   final Future<bool> Function() _isOnline;
-  final Future<Set<String>> Function() _loadSavedReadIds;
+  final Future<SavedReadState> Function() _loadSavedState;
   final Future<String> Function() _loadAsset;
   final Duration delay;
 
@@ -80,7 +81,8 @@ class MockNoticesAdapter implements HttpClientAdapter {
         database,
         options.uri.queryParameters['filter'],
       ),
-      _MarkRead(:final id) => _markRead(database, id),
+      _MarkRead(:final id) => _setRead(database, id, isRead: true),
+      _MarkUnread(:final id) => _setRead(database, id, isRead: false),
       _MarkAllRead() => _json(200, {'updated': database.markAllRead()}),
     };
   }
@@ -101,16 +103,22 @@ class MockNoticesAdapter implements HttpClientAdapter {
     });
   }
 
-  ResponseBody _markRead(_MockDatabase database, String id) {
-    if (!database.markRead(id)) return _json(404, {'error': 'not_found'});
-    return _json(200, {'id': id, 'is_read': true});
+  ResponseBody _setRead(
+    _MockDatabase database,
+    String id, {
+    required bool isRead,
+  }) {
+    if (!database.setRead(id, isRead: isRead)) {
+      return _json(404, {'error': 'not_found'});
+    }
+    return _json(200, {'id': id, 'is_read': isRead});
   }
 
   Future<_MockDatabase> _loadDatabase() {
     return _database ??=
         () async {
           final json = jsonDecode(await _loadAsset()) as Map<String, dynamic>;
-          return _MockDatabase(json, await _loadSavedReadIds());
+          return _MockDatabase(json, await _loadSavedState());
         }()
         // A failed load is forgotten, so the next request tries again
         // instead of failing forever.
@@ -136,12 +144,16 @@ class MockNoticesAdapter implements HttpClientAdapter {
 
 /// The mock server's in-memory state.
 class _MockDatabase {
-  _MockDatabase(Map<String, dynamic> json, Set<String> savedReadIds)
+  _MockDatabase(Map<String, dynamic> json, SavedReadState saved)
     : serverTime = json['server_time'] as String,
       _notices = [
         for (final notice
             in (json['notices'] as List).cast<Map<String, dynamic>>())
-          {...notice, if (savedReadIds.contains(notice['id'])) 'is_read': true},
+          {
+            ...notice,
+            if (saved.read.contains(notice['id'])) 'is_read': true,
+            if (saved.unread.contains(notice['id'])) 'is_read': false,
+          },
       ];
 
   final String serverTime;
@@ -154,10 +166,10 @@ class _MockDatabase {
   ];
 
   /// Returns false if there is no notice with [id].
-  bool markRead(String id) {
+  bool setRead(String id, {required bool isRead}) {
     for (final notice in _notices) {
       if (notice['id'] == id) {
-        notice['is_read'] = true;
+        notice['is_read'] = isRead;
         return true;
       }
     }
@@ -177,7 +189,8 @@ class _MockDatabase {
   }
 }
 
-/// The four endpoints the mock serves. Anything else is a 404.
+/// The endpoints the mock serves: the brief's four, plus mark unread for
+/// the swipe. Anything else is a 404.
 sealed class _Route {
   const _Route();
 
@@ -188,6 +201,7 @@ sealed class _Route {
       ('GET', ['notices']) => const _ListNotices(),
       ('POST', ['notices', 'read-all']) => const _MarkAllRead(),
       ('POST', ['notices', final id, 'read']) => _MarkRead(id),
+      ('POST', ['notices', final id, 'unread']) => _MarkUnread(id),
       _ => null,
     };
   }
@@ -199,6 +213,11 @@ final class _ListNotices extends _Route {
 
 final class _MarkRead extends _Route {
   const _MarkRead(this.id);
+  final String id;
+}
+
+final class _MarkUnread extends _Route {
+  const _MarkUnread(this.id);
   final String id;
 }
 

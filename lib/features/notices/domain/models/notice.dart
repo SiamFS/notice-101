@@ -30,6 +30,17 @@ abstract class Notice with _$Notice {
 
   String body(String languageCode) => _isBangla(languageCode) ? bodyBn : bodyEn;
 
+  /// What the attachment chip says: the file name at the end of [link], or
+  /// the site's name when the link has no path. Null without a link.
+  String? get attachmentName {
+    final link = this.link;
+    if (link == null) return null;
+    return link.pathSegments.lastWhere(
+      (segment) => segment.isNotEmpty,
+      orElse: () => link.host,
+    );
+  }
+
   static bool _isBangla(String languageCode) => languageCode == 'bn';
 }
 

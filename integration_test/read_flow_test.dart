@@ -1,4 +1,4 @@
-// The two key read flows, on a real device with real storage:
+// The key read flows, on a real device with real storage:
 //   flutter test integration_test
 import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:easy_localization/easy_localization.dart';
@@ -19,6 +19,9 @@ const _mockDelay = Duration(milliseconds: 500);
 
 /// Unread in the mock data.
 const _title = 'Class rescheduled';
+
+/// Read in the mock data.
+const _readTitle = 'Holiday notice';
 
 void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
@@ -62,19 +65,30 @@ void main() {
     matching: find.text('New'),
   );
 
-  Future<Set<String>> savedReadIds() async =>
-      (await SharedPreferencesAsync().getStringList(
-        ReadStateStorageService.key,
-      ))?.toSet() ??
-      {};
+  Future<Set<String>> savedIds(String key) async =>
+      (await SharedPreferencesAsync().getStringList(key))?.toSet() ?? {};
 
-  /// Waits until the save of [id] has reached the phone's storage.
-  Future<void> waitUntilSaved(WidgetTester tester, String id) async {
+  Future<Set<String>> savedReadIds() =>
+      savedIds(ReadStateStorageService.readKey);
+
+  /// Waits until the save of [id] has reached the phone's storage, under
+  /// [key] (read by default).
+  Future<void> waitUntilSaved(
+    WidgetTester tester,
+    String id, {
+    String key = ReadStateStorageService.readKey,
+  }) async {
     for (var i = 0; i < 50; i++) {
-      if ((await savedReadIds()).contains(id)) return;
+      if ((await savedIds(key)).contains(id)) return;
       await tester.pump(const Duration(milliseconds: 100));
     }
     fail('$id was never saved on the phone');
+  }
+
+  /// A restart: every provider, and the mock server's memory, start again.
+  Future<void> restart(WidgetTester tester) async {
+    await tester.pumpWidget(const SizedBox.shrink());
+    await launch(tester);
   }
 
   testWidgets('a notice opened before a restart is still read after it', (
@@ -93,12 +107,32 @@ void main() {
 
     await waitUntilSaved(tester, 'n_001');
 
-    // A restart: every provider, and the mock server's memory, start again.
-    await tester.pumpWidget(const SizedBox.shrink());
-    await launch(tester);
+    await restart(tester);
     await pumpUntil(tester, find.text(_title));
 
     expect(newLabelOf(_title), findsNothing);
+  });
+
+  testWidgets('a read notice swiped to unread is still unread after a '
+      'restart', (tester) async {
+    await launch(tester);
+    await pumpUntil(tester, find.text(_readTitle));
+    expect(newLabelOf(_readTitle), findsNothing);
+
+    await tester.drag(find.text(_readTitle), const Offset(500, 0));
+    await tester.pumpAndSettle();
+    expect(newLabelOf(_readTitle), findsOneWidget, reason: 'unread at once');
+
+    await waitUntilSaved(
+      tester,
+      'n_002',
+      key: ReadStateStorageService.unreadKey,
+    );
+
+    await restart(tester);
+    await pumpUntil(tester, find.text(_readTitle));
+
+    expect(newLabelOf(_readTitle), findsOneWidget);
   });
 
   testWidgets('a failed save rolls back, and Retry saves it', (tester) async {

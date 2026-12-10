@@ -15,10 +15,11 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$NoticeReadState {
 
-/// Marked read here, saving or saved. Removed only by a rollback.
- Set<String> get readIds;/// Saves still waiting for the server.
- Set<String> get pendingIds;/// The latest rolled-back save.
- ReadSaveFailure? get failure;
+/// Notice id to read or unread, as marked here, saving or saved. A
+/// rollback puts back exactly what was here before.
+ Map<String, bool> get overrides;/// Saves still waiting for the server.
+ Set<String> get pendingIds;/// The latest event for the screen.
+ NoticeReadEvent? get event;
 /// Create a copy of NoticeReadState
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -30,20 +31,20 @@ $NoticeReadStateCopyWith<NoticeReadState> get copyWith => _$NoticeReadStateCopyW
 @override
 bool operator ==(Object other) {
   final _this = this as NoticeReadState;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is NoticeReadState&&const DeepCollectionEquality().equals(other.readIds, _this.readIds)&&const DeepCollectionEquality().equals(other.pendingIds, _this.pendingIds)&&(identical(other.failure, _this.failure) || other.failure == _this.failure));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is NoticeReadState&&const DeepCollectionEquality().equals(other.overrides, _this.overrides)&&const DeepCollectionEquality().equals(other.pendingIds, _this.pendingIds)&&(identical(other.event, _this.event) || other.event == _this.event));
 }
 
 
 @override
 int get hashCode {
   final _this = this as NoticeReadState;
-  return Object.hash(runtimeType,const DeepCollectionEquality().hash(_this.readIds),const DeepCollectionEquality().hash(_this.pendingIds),_this.failure);
+  return Object.hash(runtimeType,const DeepCollectionEquality().hash(_this.overrides),const DeepCollectionEquality().hash(_this.pendingIds),_this.event);
 }
 
 @override
 String toString() {
   final _this = this as NoticeReadState;
-  return 'NoticeReadState(readIds: ${_this.readIds}, pendingIds: ${_this.pendingIds}, failure: ${_this.failure})';
+  return 'NoticeReadState(overrides: ${_this.overrides}, pendingIds: ${_this.pendingIds}, event: ${_this.event})';
 }
 
 
@@ -54,7 +55,7 @@ abstract mixin class $NoticeReadStateCopyWith<$Res>  {
   factory $NoticeReadStateCopyWith(NoticeReadState value, $Res Function(NoticeReadState) _then) = _$NoticeReadStateCopyWithImpl;
 @useResult
 $Res call({
- Set<String> readIds, Set<String> pendingIds, ReadSaveFailure? failure
+ Map<String, bool> overrides, Set<String> pendingIds, NoticeReadEvent? event
 });
 
 
@@ -71,12 +72,12 @@ class _$NoticeReadStateCopyWithImpl<$Res>
 
 /// Create a copy of NoticeReadState
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? readIds = null,Object? pendingIds = null,Object? failure = freezed,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? overrides = null,Object? pendingIds = null,Object? event = freezed,}) {
   return _then(NoticeReadState(
-readIds: null == readIds ? _self.readIds : readIds // ignore: cast_nullable_to_non_nullable
-as Set<String>,pendingIds: null == pendingIds ? _self.pendingIds : pendingIds // ignore: cast_nullable_to_non_nullable
-as Set<String>,failure: freezed == failure ? _self.failure : failure // ignore: cast_nullable_to_non_nullable
-as ReadSaveFailure?,
+overrides: null == overrides ? _self.overrides : overrides // ignore: cast_nullable_to_non_nullable
+as Map<String, bool>,pendingIds: null == pendingIds ? _self.pendingIds : pendingIds // ignore: cast_nullable_to_non_nullable
+as Set<String>,event: freezed == event ? _self.event : event // ignore: cast_nullable_to_non_nullable
+as NoticeReadEvent?,
   ));
 }
 
@@ -161,10 +162,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( Set<String> readIds,  Set<String> pendingIds,  ReadSaveFailure? failure)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( Map<String, bool> overrides,  Set<String> pendingIds,  NoticeReadEvent? event)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _NoticeReadState() when $default != null:
-return $default(_that.readIds,_that.pendingIds,_that.failure);case _:
+return $default(_that.overrides,_that.pendingIds,_that.event);case _:
   return orElse();
 
 }
@@ -182,10 +183,10 @@ return $default(_that.readIds,_that.pendingIds,_that.failure);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( Set<String> readIds,  Set<String> pendingIds,  ReadSaveFailure? failure)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( Map<String, bool> overrides,  Set<String> pendingIds,  NoticeReadEvent? event)  $default,) {final _that = this;
 switch (_that) {
 case _NoticeReadState():
-return $default(_that.readIds,_that.pendingIds,_that.failure);case _:
+return $default(_that.overrides,_that.pendingIds,_that.event);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -202,10 +203,10 @@ return $default(_that.readIds,_that.pendingIds,_that.failure);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( Set<String> readIds,  Set<String> pendingIds,  ReadSaveFailure? failure)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( Map<String, bool> overrides,  Set<String> pendingIds,  NoticeReadEvent? event)?  $default,) {final _that = this;
 switch (_that) {
 case _NoticeReadState() when $default != null:
-return $default(_that.readIds,_that.pendingIds,_that.failure);case _:
+return $default(_that.overrides,_that.pendingIds,_that.event);case _:
   return null;
 
 }
@@ -217,16 +218,18 @@ return $default(_that.readIds,_that.pendingIds,_that.failure);case _:
 
 
 class _NoticeReadState implements NoticeReadState {
-  const _NoticeReadState({ Set<String> readIds = const <String>{},  Set<String> pendingIds = const <String>{}, this.failure}): _readIds = readIds,_pendingIds = pendingIds;
+  const _NoticeReadState({ Map<String, bool> overrides = const <String, bool>{},  Set<String> pendingIds = const <String>{}, this.event}): _overrides = overrides,_pendingIds = pendingIds;
   
 
-/// Marked read here, saving or saved. Removed only by a rollback.
- final  Set<String> _readIds;
-/// Marked read here, saving or saved. Removed only by a rollback.
-@override@JsonKey() Set<String> get readIds {
-  if (_readIds is EqualUnmodifiableSetView) return _readIds;
+/// Notice id to read or unread, as marked here, saving or saved. A
+/// rollback puts back exactly what was here before.
+ final  Map<String, bool> _overrides;
+/// Notice id to read or unread, as marked here, saving or saved. A
+/// rollback puts back exactly what was here before.
+@override@JsonKey() Map<String, bool> get overrides {
+  if (_overrides is EqualUnmodifiableMapView) return _overrides;
   // ignore: implicit_dynamic_type
-  return EqualUnmodifiableSetView(_readIds);
+  return EqualUnmodifiableMapView(_overrides);
 }
 
 /// Saves still waiting for the server.
@@ -238,8 +241,8 @@ class _NoticeReadState implements NoticeReadState {
   return EqualUnmodifiableSetView(_pendingIds);
 }
 
-/// The latest rolled-back save.
-@override final  ReadSaveFailure? failure;
+/// The latest event for the screen.
+@override final  NoticeReadEvent? event;
 
 /// Create a copy of NoticeReadState
 /// with the given fields replaced by the non-null parameter values.
@@ -251,18 +254,18 @@ _$NoticeReadStateCopyWith<_NoticeReadState> get copyWith => __$NoticeReadStateCo
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _NoticeReadState&&const DeepCollectionEquality().equals(other.readIds, _readIds)&&const DeepCollectionEquality().equals(other.pendingIds, _pendingIds)&&(identical(other.failure, failure) || other.failure == failure));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _NoticeReadState&&const DeepCollectionEquality().equals(other.overrides, _overrides)&&const DeepCollectionEquality().equals(other.pendingIds, _pendingIds)&&(identical(other.event, event) || other.event == event));
 }
 
 
 @override
 int get hashCode {
-    return Object.hash(runtimeType,const DeepCollectionEquality().hash(_readIds),const DeepCollectionEquality().hash(_pendingIds),failure);
+    return Object.hash(runtimeType,const DeepCollectionEquality().hash(_overrides),const DeepCollectionEquality().hash(_pendingIds),event);
 }
 
 @override
 String toString() {
-    return 'NoticeReadState(readIds: $readIds, pendingIds: $pendingIds, failure: $failure)';
+    return 'NoticeReadState(overrides: $overrides, pendingIds: $pendingIds, event: $event)';
 }
 
 
@@ -273,7 +276,7 @@ abstract mixin class _$NoticeReadStateCopyWith<$Res> implements $NoticeReadState
   factory _$NoticeReadStateCopyWith(_NoticeReadState value, $Res Function(_NoticeReadState) _then) = __$NoticeReadStateCopyWithImpl;
 @override @useResult
 $Res call({
- Set<String> readIds, Set<String> pendingIds, ReadSaveFailure? failure
+ Map<String, bool> overrides, Set<String> pendingIds, NoticeReadEvent? event
 });
 
 
@@ -290,12 +293,12 @@ class __$NoticeReadStateCopyWithImpl<$Res>
 
 /// Create a copy of NoticeReadState
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? readIds = null,Object? pendingIds = null,Object? failure = freezed,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? overrides = null,Object? pendingIds = null,Object? event = freezed,}) {
   return _then(_NoticeReadState(
-readIds: null == readIds ? _self._readIds : readIds // ignore: cast_nullable_to_non_nullable
-as Set<String>,pendingIds: null == pendingIds ? _self._pendingIds : pendingIds // ignore: cast_nullable_to_non_nullable
-as Set<String>,failure: freezed == failure ? _self.failure : failure // ignore: cast_nullable_to_non_nullable
-as ReadSaveFailure?,
+overrides: null == overrides ? _self._overrides : overrides // ignore: cast_nullable_to_non_nullable
+as Map<String, bool>,pendingIds: null == pendingIds ? _self._pendingIds : pendingIds // ignore: cast_nullable_to_non_nullable
+as Set<String>,event: freezed == event ? _self.event : event // ignore: cast_nullable_to_non_nullable
+as NoticeReadEvent?,
   ));
 }
 

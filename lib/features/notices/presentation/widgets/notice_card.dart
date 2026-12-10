@@ -1,4 +1,7 @@
+import 'dart:async';
+
 import 'package:easy_localization/easy_localization.dart';
+import 'package:flutter/semantics.dart' show CustomSemanticsAction;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -8,6 +11,7 @@ import '../../domain/models/notice.dart';
 import '../../domain/relative_time.dart';
 import '../view_models/expanded_notices_view_model.dart';
 import '../view_models/notice_read_view_model.dart';
+import 'attachment_chip.dart';
 import 'notice_category_labels.dart';
 import 'relative_time_text.dart';
 
@@ -45,86 +49,125 @@ class NoticeCard extends ConsumerWidget {
     );
     final meta = '$time · ${categoryLabel(context, notice.category)}';
 
-    return MergeSemantics(
-      child: Semantics(
-        button: true,
-        expanded: expanded,
-        label: unread ? context.tr('notice.unread') : null,
-        onTapHint: context.tr(
-          expanded ? 'notice.collapseHint' : 'notice.expandHint',
-        ),
-        child: AnimatedOpacity(
-          // An open notice stays fully visible so its text is easy to read.
-          opacity: notice.isRead && !expanded ? _readOpacity : 1,
-          duration: _animationDuration,
-          child: Card(
-            clipBehavior: Clip.antiAlias,
-            child: InkWell(
-              onTap: () => ref
-                  .read(noticeReadViewModelProvider.notifier)
-                  .openOrClose(notice.id),
-              child: Padding(
-                padding: EdgeInsets.all(spacing.md),
-                child: Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    _CategoryTile(icon: categoryIcon(notice.category)),
-                    SizedBox(width: spacing.md),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            notice.title(languageCode),
-                            maxLines: expanded ? null : 2,
-                            overflow: expanded ? null : TextOverflow.ellipsis,
-                            style: theme.textTheme.titleSmall?.copyWith(
-                              fontWeight: unread
-                                  ? FontWeight.w700
-                                  : FontWeight.w400,
-                            ),
-                          ),
-                          SizedBox(height: spacing.xs),
-                          Text(
-                            meta,
-                            style: theme.textTheme.bodySmall?.copyWith(
-                              color: theme.colorScheme.onSurfaceVariant,
-                            ),
-                          ),
-                          AnimatedSize(
-                            duration: _animationDuration,
-                            alignment: Alignment.topCenter,
-                            child: expanded
-                                ? Padding(
-                                    padding: EdgeInsets.only(top: spacing.sm),
-                                    child: Text(
-                                      notice.body(languageCode),
-                                      style: theme.textTheme.bodyMedium,
-                                    ),
-                                  )
-                                : const SizedBox(width: double.infinity),
-                          ),
-                        ],
-                      ),
+    final link = notice.link;
+    final attachmentName = notice.attachmentName;
+
+    return AnimatedOpacity(
+      // An open notice stays fully visible so its text is easy to read.
+      opacity: notice.isRead && !expanded ? _readOpacity : 1,
+      duration: _animationDuration,
+      child: Card(
+        clipBehavior: Clip.antiAlias,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            // The notice is one node for screen readers. The attachment
+            // stays outside it, so it remains a button of its own.
+            MergeSemantics(
+              child: Semantics(
+                button: true,
+                expanded: expanded,
+                label: unread ? context.tr('notice.unread') : null,
+                onTapHint: context.tr(
+                  expanded ? 'notice.collapseHint' : 'notice.expandHint',
+                ),
+                // The swipe, for anyone who can't swipe.
+                customSemanticsActions: {
+                  CustomSemanticsAction(
+                    label: context.tr(
+                      unread ? 'notice.markRead' : 'notice.markUnread',
                     ),
-                    if (unread) ...[
-                      SizedBox(width: spacing.sm),
-                      // The "Unread" semantics label already says this.
-                      ExcludeSemantics(
-                        child: Text(
-                          context.tr('notice.new'),
-                          style: theme.textTheme.labelMedium?.copyWith(
-                            fontWeight: FontWeight.w700,
-                            color: context.appColors.newLabel,
+                  ): () => unawaited(
+                    ref
+                        .read(noticeReadViewModelProvider.notifier)
+                        .swipe(notice.id),
+                  ),
+                },
+                child: InkWell(
+                  onTap: () => ref
+                      .read(noticeReadViewModelProvider.notifier)
+                      .openOrClose(notice.id),
+                  child: Padding(
+                    padding: EdgeInsets.all(spacing.md),
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        _CategoryTile(icon: categoryIcon(notice.category)),
+                        SizedBox(width: spacing.md),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                notice.title(languageCode),
+                                maxLines: expanded ? null : 2,
+                                overflow: expanded
+                                    ? null
+                                    : TextOverflow.ellipsis,
+                                style: theme.textTheme.titleSmall?.copyWith(
+                                  fontWeight: unread
+                                      ? FontWeight.w700
+                                      : FontWeight.w400,
+                                ),
+                              ),
+                              SizedBox(height: spacing.xs),
+                              Text(
+                                meta,
+                                style: theme.textTheme.bodySmall?.copyWith(
+                                  color: theme.colorScheme.onSurfaceVariant,
+                                ),
+                              ),
+                              AnimatedSize(
+                                duration: _animationDuration,
+                                alignment: Alignment.topCenter,
+                                child: expanded
+                                    ? Padding(
+                                        padding: EdgeInsets.only(
+                                          top: spacing.sm,
+                                        ),
+                                        child: Text(
+                                          notice.body(languageCode),
+                                          style: theme.textTheme.bodyMedium,
+                                        ),
+                                      )
+                                    : const SizedBox(width: double.infinity),
+                              ),
+                            ],
                           ),
                         ),
-                      ),
-                    ],
-                  ],
+                        if (unread) ...[
+                          SizedBox(width: spacing.sm),
+                          // The "Unread" semantics label already says this.
+                          ExcludeSemantics(
+                            child: Text(
+                              context.tr('notice.new'),
+                              style: theme.textTheme.labelMedium?.copyWith(
+                                fontWeight: FontWeight.w700,
+                                color: context.appColors.newLabel,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ],
+                    ),
+                  ),
                 ),
               ),
             ),
-          ),
+            if (link != null && attachmentName != null)
+              Padding(
+                // Lines the chip up with the title, under the icon's column.
+                padding: EdgeInsetsDirectional.only(
+                  start: spacing.md + spacing.tile + spacing.md,
+                  end: spacing.md,
+                  bottom: spacing.md,
+                ),
+                child: Align(
+                  alignment: AlignmentDirectional.centerStart,
+                  child: AttachmentChip(link: link, name: attachmentName),
+                ),
+              ),
+          ],
         ),
       ),
     );

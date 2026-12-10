@@ -29,11 +29,11 @@ class NoticesScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final feed = ref.watch(noticesViewModelProvider);
 
-    ref.listen(noticeReadViewModelProvider.select((state) => state.failure), (
+    ref.listen(noticeReadViewModelProvider.select((state) => state.event), (
       _,
-      failure,
+      event,
     ) {
-      if (failure != null) _showSaveFailed(context, ref, failure);
+      if (event != null) _showReadEvent(context, ref, event);
     });
 
     Future<void> refresh() =>
@@ -83,40 +83,64 @@ class NoticesScreen extends ConsumerWidget {
   }
 }
 
-/// How long the "couldn't save" snackbar stays: longer than the default
-/// 4 s, so there is time to reach Retry.
-const _saveFailedDuration = Duration(seconds: 6);
+/// How long a read-state snackbar stays: longer than the default 4 s, so
+/// there is time to reach its action.
+const _readEventDuration = Duration(seconds: 6);
 
 /// Tells the student a save was rolled back, with a Retry that runs the
-/// same save again. Replaces any snackbar already showing, so failures
-/// don't queue up.
+/// same save again, or that a swipe was saved, with an Undo that saves the
+/// opposite. Replaces any snackbar already showing, so they don't queue up.
 ///
 /// It closes by itself, unlike Material's default for a snackbar with an
-/// action: left open it would go stale once the notice is read another way.
+/// action: left open it would go stale once the notice changes another way.
 /// With a screen reader on it stays until dismissed, so it can be reached.
-void _showSaveFailed(
+void _showReadEvent(
   BuildContext context,
   WidgetRef ref,
-  ReadSaveFailure failure,
+  NoticeReadEvent event,
 ) {
   final readViewModel = ref.read(noticeReadViewModelProvider.notifier);
-  final (String messageKey, Future<void> Function() retry) = switch (failure) {
+  final (
+    String messageKey,
+    String actionKey,
+    Future<void> Function() action,
+  ) = switch (event) {
     MarkReadFailed(:final id) => (
       'saveFailed.one',
+      'saveFailed.retry',
       () => readViewModel.markRead(id),
     ),
-    MarkAllReadFailed() => ('saveFailed.all', readViewModel.markAllRead),
+    MarkUnreadFailed(:final id) => (
+      'saveFailed.unread',
+      'saveFailed.retry',
+      () => readViewModel.markUnread(id),
+    ),
+    MarkAllReadFailed() => (
+      'saveFailed.all',
+      'saveFailed.retry',
+      readViewModel.markAllRead,
+    ),
+    SwipeSaved(:final id, isRead: true) => (
+      'swiped.read',
+      'swiped.undo',
+      () => readViewModel.markUnread(id),
+    ),
+    SwipeSaved(:final id, isRead: false) => (
+      'swiped.unread',
+      'swiped.undo',
+      () => readViewModel.markRead(id),
+    ),
   };
   ScaffoldMessenger.of(context)
     ..hideCurrentSnackBar()
     ..showSnackBar(
       SnackBar(
         content: Text(context.tr(messageKey)),
-        duration: _saveFailedDuration,
+        duration: _readEventDuration,
         persist: MediaQuery.accessibleNavigationOf(context),
         action: SnackBarAction(
-          label: context.tr('saveFailed.retry'),
-          onPressed: () => unawaited(retry()),
+          label: context.tr(actionKey),
+          onPressed: () => unawaited(action()),
         ),
       ),
     );

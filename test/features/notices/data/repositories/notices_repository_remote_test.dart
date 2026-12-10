@@ -23,7 +23,11 @@ class _FailingWrites extends ReadStateStorageService {
   _FailingWrites() : super(SharedPreferencesAsync());
 
   @override
-  Future<void> addIds(Iterable<String> ids) async =>
+  Future<void> saveRead(Iterable<String> ids) async =>
+      throw StateError('disk full');
+
+  @override
+  Future<void> saveUnread(Iterable<String> ids) async =>
       throw StateError('disk full');
 }
 
@@ -50,7 +54,7 @@ void main() {
       adapter: MockNoticesAdapter(
         switches: switches,
         isOnline: () async => online,
-        loadSavedReadIds: () async => {},
+        loadSavedState: () async => (read: <String>{}, unread: <String>{}),
         loadAsset: () async => asset,
         delay: Duration.zero,
       ),
@@ -59,6 +63,16 @@ void main() {
       apiClient: NoticesApiClient(dio),
       readStateStorage: localSource ?? local,
     );
+  }
+
+  /// Checks both sets saved on the phone.
+  Future<void> expectSaved({
+    required Set<String> read,
+    required Set<String> unread,
+  }) async {
+    final saved = await local.savedState();
+    expect(saved.read, read, reason: 'saved read');
+    expect(saved.unread, unread, reason: 'saved unread');
   }
 
   Set<String> unread(List<Notice> notices) => {
@@ -77,11 +91,20 @@ void main() {
 
     test('a notice saved as read on the phone shows as read, even if the '
         'server says unread', () async {
-      await local.addIds({'n_001'});
+      await local.saveRead({'n_001'});
 
       final feed = await build().fetchNotices();
 
       expect(unread(feed.notices), _unreadInAsset.difference({'n_001'}));
+    });
+
+    test('a notice saved as unread on the phone shows as unread, even if '
+        'the server says read', () async {
+      await local.saveUnread({'n_002'});
+
+      final feed = await build().fetchNotices();
+
+      expect(unread(feed.notices), {..._unreadInAsset, 'n_002'});
     });
 
     test('a notice the server says is read stays read', () async {
@@ -93,7 +116,8 @@ void main() {
     test(
       'ids saved on the phone that are not in the feed are ignored',
       () async {
-        await local.addIds({'n_999'});
+        await local.saveRead({'n_999'});
+        await local.saveUnread({'n_998'});
 
         final feed = await build().fetchNotices();
 
@@ -133,7 +157,7 @@ void main() {
 
       await repository.markRead('n_001');
 
-      expect(await local.readIds(), {'n_001'});
+      expect((await local.savedState()).read, {'n_001'});
       final feed = await repository.fetchNotices();
       expect(unread(feed.notices), _unreadInAsset.difference({'n_001'}));
     });
@@ -147,7 +171,7 @@ void main() {
           isA<ServerFailure>().having((f) => f.statusCode, 'status', 500),
         ),
       );
-      expect(await local.readIds(), isEmpty);
+      await expectSaved(read: <String>{}, unread: <String>{});
     });
 
     test('offline throws a NetworkFailure and saves nothing', () async {
@@ -157,7 +181,7 @@ void main() {
         build().markRead('n_001'),
         throwsA(isA<NetworkFailure>()),
       );
-      expect(await local.readIds(), isEmpty);
+      await expectSaved(read: <String>{}, unread: <String>{});
     });
 
     test('an unknown id throws a 404 ServerFailure', () {
@@ -181,6 +205,46 @@ void main() {
     });
   });
 
+  group('markUnread', () {
+    test(
+      'saves the id as unread on the phone after the server confirms',
+      () async {
+        final repository = build();
+        await repository.markRead('n_002');
+
+        await repository.markUnread('n_002');
+
+        await expectSaved(read: {}, unread: {'n_002'});
+        final feed = await repository.fetchNotices();
+        expect(unread(feed.notices), {..._unreadInAsset, 'n_002'});
+      },
+    );
+
+    test('a failed save throws and changes nothing on the phone', () async {
+      await local.saveRead({'n_002'});
+      switches.failNextSave = true;
+
+      await expectLater(
+        build().markUnread('n_002'),
+        throwsA(isA<ServerFailure>()),
+      );
+      await expectSaved(read: {'n_002'}, unread: {});
+    });
+
+    test('offline throws a NetworkFailure', () {
+      online = false;
+      expect(build().markUnread('n_002'), throwsA(isA<NetworkFailure>()));
+    });
+
+    test('if the phone cannot save after the server confirmed, the call '
+        'still succeeds (the server has it)', () async {
+      await expectLater(
+        build(localSource: _FailingWrites()).markUnread('n_002'),
+        completes,
+      );
+    });
+  });
+
   group('markAllRead', () {
     test(
       'saves every given id on the phone after the server confirms',
@@ -189,10 +253,20 @@ void main() {
 
         await repository.markAllRead(_unreadInAsset);
 
-        expect(await local.readIds(), _unreadInAsset);
+        expect((await local.savedState()).read, _unreadInAsset);
         expect(unread((await repository.fetchNotices()).notices), isEmpty);
       },
     );
+
+    test("takes the ids out of the phone's saved unread set", () async {
+      final repository = build();
+      await repository.markUnread('n_002');
+
+      await repository.markAllRead({..._unreadInAsset, 'n_002'});
+
+      expect((await local.savedState()).unread, isEmpty);
+      expect(unread((await repository.fetchNotices()).notices), isEmpty);
+    });
 
     test('a failed save throws and saves nothing on the phone', () async {
       switches.failNextSave = true;
@@ -201,7 +275,7 @@ void main() {
         build().markAllRead(_unreadInAsset),
         throwsA(isA<ServerFailure>()),
       );
-      expect(await local.readIds(), isEmpty);
+      await expectSaved(read: <String>{}, unread: <String>{});
     });
   });
 

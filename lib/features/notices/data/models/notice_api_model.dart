@@ -40,11 +40,16 @@ abstract class NoticeApiModel with _$NoticeApiModel {
     link: _parseLink(link),
   );
 
-  /// An empty or unparsable link is treated as no link, so the UI never
-  /// shows an attachment chip that can't open.
+  /// Only an absolute http or https address counts as a link. Anything
+  /// else (empty, relative, `javascript:`, `mailto:`) is treated as no link,
+  /// so the UI never shows an attachment chip that can't open or that
+  /// would run something other than a web page.
   static Uri? _parseLink(String? raw) {
-    final trimmed = raw?.trim();
-    if (trimmed == null || trimmed.isEmpty) return null;
-    return Uri.tryParse(trimmed);
+    final uri = Uri.tryParse(raw?.trim() ?? '');
+    final isWeb =
+        uri != null &&
+        (uri.scheme == 'https' || uri.scheme == 'http') &&
+        uri.host.isNotEmpty;
+    return isWeb ? uri : null;
   }
 }
