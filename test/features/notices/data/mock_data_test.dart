@@ -75,4 +75,20 @@ void main() {
       expect(uri.host, isNotEmpty, reason: link);
     }
   });
+
+  test('every attachment link has its PDF in the repository, and no PDF is '
+      'left over', () {
+    const folder = 'assets/mock/attachments';
+    const page = 'https://github.com/SiamFS/notice-101/blob/main/$folder/';
+    final links = notices.map((n) => n['link']).whereType<String>().toSet();
+    final files = Directory(folder).listSync().whereType<File>();
+
+    expect(links, {
+      for (final file in files) '$page${file.uri.pathSegments.last}',
+    });
+    for (final file in files) {
+      final start = String.fromCharCodes(file.readAsBytesSync().take(5));
+      expect(start, '%PDF-', reason: file.path);
+    }
+  });
 }

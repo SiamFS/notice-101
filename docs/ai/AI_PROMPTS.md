@@ -101,3 +101,10 @@ Used Claude Code throughout the assessment with superpower plugin. Each section 
 - why does the app still use the default flutter icon? choose the design that looks best for our app
 - ok do it. Update the readme too
 - open pr
+- Sum up this chat so I can start a new one. List what we decided, the facts I gave you, and what's left to do. Skip ideas we threw out.
+
+## Session 9 (13 December)
+
+- the attachments should not open an example page generate sample PDFs that match each notice
+- open pr
+

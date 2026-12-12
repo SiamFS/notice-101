@@ -17,9 +17,9 @@ A single-screen notice board for students, built with Flutter. Unread notices st
 
 | File | Works on | Size |
 |---|---|---:|
-| **[notice-101.apk](https://github.com/SiamFS/notice-101/releases/download/v1.0.1/notice-101.apk)** (recommended) | Phones and emulators | 36 MB |
-| [notice-101-phone-arm64.apk](https://github.com/SiamFS/notice-101/releases/download/v1.0.1/notice-101-phone-arm64.apk) | Android phones only | 18 MB |
-| [notice-101-emulator-x64.apk](https://github.com/SiamFS/notice-101/releases/download/v1.0.1/notice-101-emulator-x64.apk) | Emulators on Windows, Linux and Intel Macs only | 19 MB |
+| **[notice-101.apk](https://github.com/SiamFS/notice-101/releases/latest/download/notice-101.apk)** (recommended) | Phones and emulators | 36 MB |
+| [notice-101-phone-arm64.apk](https://github.com/SiamFS/notice-101/releases/latest/download/notice-101-phone-arm64.apk) | Android phones only | 18 MB |
+| [notice-101-emulator-x64.apk](https://github.com/SiamFS/notice-101/releases/latest/download/notice-101-emulator-x64.apk) | Emulators on Windows, Linux and Intel Macs only | 19 MB |
 
 Not sure? Take the first one. [How to install it](#run-it), or see [all releases](https://github.com/SiamFS/notice-101/releases).
 
@@ -72,7 +72,7 @@ What the brief asks of the app, and where to check it.
 
 ### Without Flutter: install the APK
 
-**[Download notice-101.apk](https://github.com/SiamFS/notice-101/releases/download/v1.0.1/notice-101.apk)** (36 MB). The same file works on phones and emulators.
+**[Download notice-101.apk](https://github.com/SiamFS/notice-101/releases/latest/download/notice-101.apk)** (36 MB). The same file works on phones and emulators.
 
 - **Phone:** open the file, and allow the install if Android asks.
 - **Emulator:** drag the file onto its window.
@@ -133,7 +133,7 @@ Every call to the mock API takes **5 seconds**, so loading and saving are easy t
 | Empty | In [`mock_notices_adapter.dart`](lib/features/notices/data/mock/mock_notices_adapter.dart), find `EMPTY-STATE TOGGLE`, comment out the line below it, uncomment the next one, then hot restart. |
 | All caught up | Tap **Mark all read**, then the **Unread** chip. |
 | Swipe and Undo | Swipe a notice left or right. It flips between read and unread, and after the save a snackbar offers **UNDO**. |
-| Attachment | "Exam routine published" has one. Tap the chip to open its link. |
+| Attachment | "Exam routine published" has one. Tap the chip to open a sample PDF. |
 | Bangla | Tap **বাং** in the app bar. **EN** switches back. |
 | Dark mode | Switch the phone to dark mode. |
 | Read state after a restart | Open a notice, wait for the save, close the app fully and start it again. |
@@ -248,7 +248,7 @@ Other links are dropped in the data layer, so a chip can only open a web page.
 
 ## Testing and CI
 
-**264 unit and widget tests** run on every pull request that touches the app, along with a formatting check, the analyzer, a check that generated files are up to date, and a debug Android build. Pull requests that change only docs skip these. `main` only accepts pull requests with both CI jobs passed or skipped.
+**265 unit and widget tests** run on every pull request that touches the app, along with a formatting check, the analyzer, a check that generated files are up to date, and a debug Android build. Pull requests that change only docs skip these. `main` only accepts pull requests with both CI jobs passed or skipped.
 
 [![All checks passed on pull request 10: android-build, changes, check and GitGuardian](docs/screenshots/10-ci-passed.png)](https://github.com/SiamFS/notice-101/actions/runs/48990256259)
 
