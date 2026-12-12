@@ -13,7 +13,15 @@ A single-screen notice board for students, built with Flutter. Unread notices st
 [![Plans](https://img.shields.io/badge/Plans-0F2530?style=for-the-badge)](docs/plans/README.md)
 [![AI prompt log](https://img.shields.io/badge/AI_prompt_log-0F2530?style=for-the-badge)](docs/ai/AI_PROMPTS.md)
 
-[![Download the Android APK, 36 MB](https://img.shields.io/badge/Download_APK-36_MB-0891B2?style=for-the-badge&logo=android&logoColor=white)](https://github.com/SiamFS/notice-101/releases/download/v1.0.1/notice-101.apk)
+### Download
+
+| File | Works on | Size |
+|---|---|---:|
+| **[notice-101.apk](https://github.com/SiamFS/notice-101/releases/download/v1.0.1/notice-101.apk)** (recommended) | Phones and emulators | 36 MB |
+| [notice-101-phone-arm64.apk](https://github.com/SiamFS/notice-101/releases/download/v1.0.1/notice-101-phone-arm64.apk) | Android phones only | 18 MB |
+| [notice-101-emulator-x64.apk](https://github.com/SiamFS/notice-101/releases/download/v1.0.1/notice-101-emulator-x64.apk) | Emulators on Windows, Linux and Intel Macs only | 19 MB |
+
+Not sure? Take the first one. [How to install it](#run-it), or see [all releases](https://github.com/SiamFS/notice-101/releases).
 
 | Notices | Opened in place | Save failed |
 |:---:|:---:|:---:|
