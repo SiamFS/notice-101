@@ -98,3 +98,6 @@ Used Claude Code throughout the assessment with superpower plugin. Each section 
 - make a plan to optimize the apk size, keep the phone and emulator apks separate
 - ok now make todo list then implement it
 - open pr
+- why does the app still use the default flutter icon? choose the design that looks best for our app
+- ok do it. Update the readme too
+- open pr
