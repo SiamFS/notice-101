@@ -13,7 +13,8 @@ The plans behind each branch, written with AI and approved before coding. They a
 | [App bar](2026-12-11-fix-app-bar-header.md) | Unread count, language button, language fade | [#8](https://github.com/SiamFS/notice-101/pull/8) |
 | [CI for docs-only changes](2026-12-12-ci-docs-only.md) | Skipping app checks when only docs change | [#10](https://github.com/SiamFS/notice-101/pull/10) |
 | [APK and setup guide](2026-12-13-apk-and-setup-guide.md) | Small downloadable APKs, first-time setup steps | [#11](https://github.com/SiamFS/notice-101/pull/11) |
-| [App icon and one APK](2026-12-13-app-icon-and-single-apk.md) | Launcher icon, one APK for phones and emulators | This branch |
+| [App icon and one APK](2026-12-13-app-icon-and-single-apk.md) | Launcher icon, one APK for phones and emulators | [#12](https://github.com/SiamFS/notice-101/pull/12) |
+| [Sample attachments](2026-12-13-sample-attachments.md) | Real PDFs behind the attachment chips | This branch |
 
 These are working notes, so some details are older than the code:
 
