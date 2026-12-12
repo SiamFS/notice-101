@@ -30,4 +30,4 @@ flutter analyze
 flutter test
 ```
 
-The same checks run in CI on every push and pull request.
+CI runs these checks on pull requests into `main` and on pushes to `main`. It also checks that the generated files are up to date and builds a debug Android APK.
