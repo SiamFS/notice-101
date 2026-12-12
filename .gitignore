@@ -1,7 +1,6 @@
 # ---------- Local docs and AI tooling (never commit) ----------
 .docs/
 .claude/
-AGENTS.md
 CLAUDE.md
 CLAUDE.local.md
 

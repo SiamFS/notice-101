@@ -1,6 +1,6 @@
 # Architecture
 
-How Notice 101 is put together, and why. The [README](../README.md) covers running the app and the main decisions. This page is for reading the code.
+How Notice 101 is put together, and why. The [README](../README.md) covers running the app and the main decisions. This page is for reading the code. The [plans](plans/README.md) explain how each part was designed, and [UX design](UX_DESIGN.md) covers the screen.
 
 - [Layers](#layers)
 - [Folder map](#folder-map)

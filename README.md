@@ -10,6 +10,7 @@ A single-screen notice board for students, built with Flutter. Unread notices st
 [![Screenshots](https://img.shields.io/badge/Screenshots-0F2530?style=for-the-badge)](#screenshots)
 [![Key decisions](https://img.shields.io/badge/Key_decisions-0F2530?style=for-the-badge)](#key-decisions)
 [![Architecture](https://img.shields.io/badge/Architecture-0F2530?style=for-the-badge)](docs/ARCHITECTURE.md)
+[![Plans](https://img.shields.io/badge/Plans-0F2530?style=for-the-badge)](docs/plans/README.md)
 [![AI prompt log](https://img.shields.io/badge/AI_prompt_log-0F2530?style=for-the-badge)](docs/ai/AI_PROMPTS.md)
 
 | Notices | Opened in place | Save failed |
@@ -215,11 +216,11 @@ Other links are dropped in the data layer, so a chip can only open a web page.
 
 ## Testing and CI
 
-**264 unit and widget tests** run on every pull request, along with a formatting check, the analyzer, a check that generated files are up to date, and a debug Android build. `main` only accepts pull requests with both CI jobs green.
+**264 unit and widget tests** run on every pull request that touches the app, along with a formatting check, the analyzer, a check that generated files are up to date, and a debug Android build. Pull requests that change only docs skip these. `main` only accepts pull requests with both CI jobs passed or skipped.
 
-[![All checks passed on pull request 9: android-build, check and GitGuardian](docs/screenshots/10-ci-passed.png)](https://github.com/SiamFS/notice-101/actions/runs/48975684111)
+[![All checks passed on pull request 10: android-build, changes, check and GitGuardian](docs/screenshots/10-ci-passed.png)](https://github.com/SiamFS/notice-101/actions/runs/48990256259)
 
-*Checks on pull request #9. Click for that run, or see [all runs](https://github.com/SiamFS/notice-101/actions/workflows/ci.yml).*
+*Checks on pull request #10. Click for that run, or see [all runs](https://github.com/SiamFS/notice-101/actions/workflows/ci.yml).*
 
 Run the same checks yourself:
 
@@ -277,8 +278,8 @@ Past about three features, or once several apps share code, I would move to one 
 
 I built this with Claude Code in VS Code, which the brief allows.
 
-- **Rules first.** A local rules file (`AGENTS.md`, not in the repo) held the brief's requirements, the architecture rules and the definition of done.
-- **Plan before code.** For each branch, the AI wrote a plan with scenarios and edge cases, and I approved it before any code was written.
+- **Rules first.** [`AGENTS.md`](AGENTS.md) holds the rules the AI worked under: the brief's requirements, the architecture rules and the definition of done.
+- **Plan before code.** For each feature branch, the AI wrote a plan with scenarios and edge cases, and I approved it before any code was written. The plans are in [`docs/plans/`](docs/plans/README.md).
 - **I made the decisions.** I chose the scope, the branches, how the app bar looks and which bonus features to build.
 - **Checks on every branch.** Formatting, analyzer, tests and generated code.
 
@@ -293,6 +294,9 @@ My prompts, grouped by chat session. They are edited for clarity, and some are c
 | Document | What's in it |
 |---|---|
 | [Architecture guide](docs/ARCHITECTURE.md) | Layers, folder map, mock API, state and read flow |
+| [UX design](docs/UX_DESIGN.md) | How the screen looks and behaves, and why |
+| [Implementation plans](docs/plans/README.md) | The plan for each branch, with decisions, edge cases and tests |
 | [AI prompt log](docs/ai/AI_PROMPTS.md) | The prompts behind the build, by session |
+| [AI rules](AGENTS.md) | How the AI had to work: planning, architecture, testing and Git |
 | [CI workflow](.github/workflows/ci.yml) | What runs on each pull request |
 | [Security policy](SECURITY.md) | How to report a problem |

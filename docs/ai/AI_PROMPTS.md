@@ -85,3 +85,6 @@ Used Claude Code throughout the assessment with superpower plugin. Each section 
 - did you add video in the plan?
 - now make a todo list then implement all
 - now open a pr
+- why is ci running for an app build? did you make any application changes that require it? If not, why was the workflow triggered? Investigate the trigger conditions and ensure CI runs only when appropriate, without unnecessary builds.
+- fix
+- open pr
