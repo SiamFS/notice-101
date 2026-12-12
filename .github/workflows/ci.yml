@@ -21,9 +21,44 @@ concurrency:
 
 # Two jobs run side by side: the Dart checks, and a debug Android build
 # that catches native problems the Dart tools can't see. Nothing is
-# signed, uploaded or deployed.
+# signed, uploaded or deployed. Both are skipped when only docs changed.
 jobs:
+  # Decides whether the app checks are needed. This is a job and not a
+  # `paths-ignore` filter because main requires both checks: a filtered-out
+  # workflow never reports them and the pull request stays blocked, while a
+  # skipped job counts as passed.
+  changes:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      app: ${{ steps.diff.outputs.app }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # The merge commit and its parents. The first parent is main
+          # before the change, for pull requests and for merges into main.
+          fetch-depth: 2
+          persist-credentials: false
+
+      # Lists what counts as docs, so an unknown kind of file is checked
+      # rather than missed.
+      - name: Look for changes outside the docs
+        id: diff
+        run: |
+          files=$(git diff --name-only HEAD^1 HEAD)
+          echo "$files"
+          docs='^(docs/|[^/]+\.md$|\.github/pull_request_template\.md$)'
+          if [ -n "$files" ] && ! grep -qvE "$docs" <<< "$files"; then
+            echo "app=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "app=true" >> "$GITHUB_OUTPUT"
+          fi
+
   check:
+    needs: changes
+    # Also runs if the job above failed: a skipped check counts as passed,
+    # so a failure there must not skip it.
+    if: ${{ !cancelled() && needs.changes.outputs.app != 'false' }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -113,6 +148,8 @@ jobs:
   # Analyze and tests only cover Dart. This catches Gradle, plugin minSdk
   # and manifest problems before a reviewer tries the app on a phone.
   android-build:
+    needs: changes
+    if: ${{ !cancelled() && needs.changes.outputs.app != 'false' }}
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
