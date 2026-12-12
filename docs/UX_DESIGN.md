@@ -200,7 +200,8 @@ Full design: [bonus plan](plans/2026-12-10-feature-bonus.md).
    - **Why:** the user sees what a tap does without long-pressing for the tooltip; both labels are about an icon's width, so Mark all read still fits on 360 dp (proven by the 2× text tests in both languages).
    - **Trade-off:** the button's width differs slightly by language.
    - **Switching fades the screen in** (200 ms, opacity only, from the page colour; open cards, scroll and filter stay) and the label cross-fades. Skipped when "Remove animations" is on.
-3. **The debug switches open by long-pressing the title, in debug builds only** (`kDebugMode`).
+3. **The debug switches open by long-pressing the title, in debug builds** (`kDebugMenuEnabled`).
+   - A release build has them only when made with `--dart-define=DEBUG_MENU=true`, as the downloadable APKs are.
    - The switches are "Fail next load" and "Fail next save".
    - **Why:** nothing debug-only shows on screen or in screenshots.
    - **Trade-off:** reviewers need the README to find them.

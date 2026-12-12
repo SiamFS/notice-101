@@ -1,7 +1,6 @@
 import 'dart:async';
 
 import 'package:easy_localization/easy_localization.dart';
-import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -178,7 +177,7 @@ class _Title extends ConsumerWidget {
       alignment: AlignmentDirectional.centerStart,
       child: Text(context.tr('notices.title')),
     );
-    if (!kDebugMode) return title;
+    if (!kDebugMenuEnabled) return title;
     // A hidden way in, so nothing debug-only shows on screen or in
     // screenshots.
     return GestureDetector(

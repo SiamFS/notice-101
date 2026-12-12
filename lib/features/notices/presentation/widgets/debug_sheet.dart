@@ -4,7 +4,8 @@ import 'package:material_ui/material_ui.dart';
 import '../../../../core/debug/debug_switches.dart';
 
 /// Shows the debug switches, so the error state and a failed save can be
-/// shown on demand. The screen opens this only in debug builds.
+/// shown on demand. The screen opens this only when
+/// [kDebugMenuEnabled].
 Future<void> showDebugSheet(BuildContext context, DebugSwitches switches) {
   return showModalBottomSheet<void>(
     context: context,

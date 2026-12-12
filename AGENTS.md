@@ -191,7 +191,7 @@ The phone is written only after the server confirms. A rollback never touches it
 - Cards open in place with `AnimatedSize`. Several can be open.
 - A card opened under Unread stays until it is closed. Switching to Unread closes cards opened elsewhere.
 - The snackbar closes after 6 seconds, or stays while a screen reader is on.
-- The debug switches open by long-pressing the title, in debug builds only.
+- The debug switches open by long-pressing the title, in debug builds and in builds made with `--dart-define=DEBUG_MENU=true`.
 
 [UX design](docs/UX_DESIGN.md) gives the reason for each of these.
 
