@@ -13,6 +13,8 @@ A single-screen notice board for students, built with Flutter. Unread notices st
 [![Plans](https://img.shields.io/badge/Plans-0F2530?style=for-the-badge)](docs/plans/README.md)
 [![AI prompt log](https://img.shields.io/badge/AI_prompt_log-0F2530?style=for-the-badge)](docs/ai/AI_PROMPTS.md)
 
+[![Download the Android APK, 36 MB](https://img.shields.io/badge/Download_APK-36_MB-0891B2?style=for-the-badge&logo=android&logoColor=white)](https://github.com/SiamFS/notice-101/releases/download/v1.0.1/notice-101.apk)
+
 | Notices | Opened in place | Save failed |
 |:---:|:---:|:---:|
 | <img src="docs/screenshots/01-list.png" width="240" alt="Notice list with five unread notices in bold, each labelled New"> | <img src="docs/screenshots/02-opened.png" width="240" alt="First notice opened in place, its New label gone and the unread count down to four"> | <img src="docs/screenshots/03-save-failed.png" width="240" alt="A notice back to unread, with a snackbar saying Couldn't mark as read and a Retry button"> |
@@ -62,16 +64,14 @@ What the brief asks of the app, and where to check it.
 
 ### Without Flutter: install the APK
 
-| Where | Download | Size |
-|---|---|---|
-| Android phone, or an emulator on an Apple Silicon Mac | [notice-101-phone-arm64.apk](https://github.com/SiamFS/notice-101/releases/download/v1.0.0/notice-101-phone-arm64.apk) | 19 MB |
-| Emulator on a Windows, Linux or Intel Mac computer | [notice-101-emulator-x64.apk](https://github.com/SiamFS/notice-101/releases/download/v1.0.0/notice-101-emulator-x64.apk) | 20 MB |
+**[Download notice-101.apk](https://github.com/SiamFS/notice-101/releases/download/v1.0.1/notice-101.apk)** (36 MB). The same file works on phones and emulators.
 
-On a phone, open the file and allow the install if Android asks. On an emulator, drag the file onto its window. They need Android 7 or newer and don't run on old 32-bit phones.
+- **Phone:** open the file, and allow the install if Android asks.
+- **Emulator:** drag the file onto its window.
 
-Android may warn about the app because it isn't from the Play Store. If the install fails and you already have a copy of the app, uninstall that one first.
+It needs Android 7 or newer and doesn't run on old 32-bit phones. Android may warn about the app because it isn't from the Play Store. If the install fails and you already have a copy of the app, uninstall that one first.
 
-These are release builds with the debug menu left on, so every state below can be shown.
+This is a release build with the debug menu left on, so every state below can be shown.
 
 ### With Flutter
 
@@ -222,7 +222,7 @@ The brief asks for one badge, and the wireframe shows none beside the title.
 The wireframe draws it amber, which isn't one of the four brand colours, so it has its own theme colour.
 
 **The debug switches have no visible button.**\
-A long press on the title opens them, so they never show in screenshots. They exist in debug builds, and in the downloadable APKs through `--dart-define=DEBUG_MENU=true`. A normal release build doesn't have them.
+A long press on the title opens them, so they never show in screenshots. They exist in debug builds, and in the downloadable APK through `--dart-define=DEBUG_MENU=true`. A normal release build doesn't have them.
 
 **Undo appears after the save, not at the swipe.**\
 An Undo offered at once would race the save it is undoing.\
@@ -270,7 +270,6 @@ flutter test integration_test
 
 - **No real backend, accounts or paging.** The brief asks for a mock.
 - **No offline copy of the notices.** Only read state is stored.
-- **No custom app icon.** The launch icon is still Flutter's default.
 - **No golden tests**, because they break across fonts and operating systems.
 
 Known limits:

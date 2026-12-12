@@ -201,7 +201,7 @@ Full design: [bonus plan](plans/2026-12-10-feature-bonus.md).
    - **Trade-off:** the button's width differs slightly by language.
    - **Switching fades the screen in** (200 ms, opacity only, from the page colour; open cards, scroll and filter stay) and the label cross-fades. Skipped when "Remove animations" is on.
 3. **The debug switches open by long-pressing the title, in debug builds** (`kDebugMenuEnabled`).
-   - A release build has them only when made with `--dart-define=DEBUG_MENU=true`, as the downloadable APKs are.
+   - A release build has them only when made with `--dart-define=DEBUG_MENU=true`, as the downloadable APK is.
    - The switches are "Fail next load" and "Fail next save".
    - **Why:** nothing debug-only shows on screen or in screenshots.
    - **Trade-off:** reviewers need the README to find them.
