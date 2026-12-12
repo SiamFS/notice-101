@@ -1,23 +1,65 @@
 # Notice 101
 
-[![CI](https://github.com/SiamFS/notice-101/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/SiamFS/notice-101/actions/workflows/ci.yml)
-
 A single-screen notice board for students, built with Flutter. Unread notices stand out and read ones fade back. Tapping a notice opens it in place and marks it read straight away. If the save fails, the notice goes back to unread and a snackbar offers Retry.
 
+[![CI](https://github.com/SiamFS/notice-101/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/SiamFS/notice-101/actions/workflows/ci.yml)
+[![Flutter 3.50.2](https://img.shields.io/badge/Flutter-3.50.2-0891B2?logo=flutter&logoColor=white)](https://docs.flutter.dev/)
+[![Riverpod 3](https://img.shields.io/badge/Riverpod-3-0891B2)](https://riverpod.dev/)
+
+[![Run it](https://img.shields.io/badge/Run_it-0891B2?style=for-the-badge)](#run-it)
+[![Screenshots](https://img.shields.io/badge/Screenshots-0F2530?style=for-the-badge)](#screenshots)
+[![Key decisions](https://img.shields.io/badge/Key_decisions-0F2530?style=for-the-badge)](#key-decisions)
+[![Architecture](https://img.shields.io/badge/Architecture-0F2530?style=for-the-badge)](docs/ARCHITECTURE.md)
+[![AI prompt log](https://img.shields.io/badge/AI_prompt_log-0F2530?style=for-the-badge)](docs/ai/AI_PROMPTS.md)
+
+| Notices | Opened in place | Save failed |
+|:---:|:---:|:---:|
+| <img src="docs/screenshots/01-list.png" width="240" alt="Notice list with five unread notices in bold, each labelled New"> | <img src="docs/screenshots/02-opened.png" width="240" alt="First notice opened in place, its New label gone and the unread count down to four"> | <img src="docs/screenshots/03-save-failed.png" width="240" alt="A notice back to unread, with a snackbar saying Couldn't mark as read and a Retry button"> |
+
+## Contents
+
+- [Requirements checklist](#requirements-checklist)
 - [Run it](#run-it)
+- [Screenshots](#screenshots)
 - [How to see every state](#how-to-see-every-state)
 - [Architecture](#architecture)
 - [Key decisions](#key-decisions)
-- [Testing](#testing)
+- [Testing and CI](#testing-and-ci)
 - [What I cut](#what-i-cut)
 - [What I'd do with more time](#what-id-do-with-more-time)
-- [How this scales](#how-this-scales)
 - [How I used AI](#how-i-used-ai)
-- [Screenshots](#screenshots)
+- [Documentation](#documentation)
+
+## Requirements checklist
+
+What the brief asks of the app, and where to check it.
+
+| Requirement | Where to look |
+|---|---|
+| **Must have** | |
+| Notices come through a repository from a mock API, after 5 s | [Mock adapter](lib/features/notices/data/mock/mock_notices_adapter.dart), [repository](lib/features/notices/data/repositories/notices_repository_remote.dart) |
+| All and Unread chips, unread count, pull to refresh | [Screen tests](test/features/notices/presentation/widgets/notices_screen_test.dart) |
+| Tapping opens a notice in place and marks it read at once | [Card tests](test/features/notices/presentation/widgets/notice_card_test.dart), [view model](lib/features/notices/presentation/view_models/notice_read_view_model.dart) |
+| Mark all read | [View model tests](test/features/notices/presentation/view_models/notice_read_view_model_test.dart) |
+| A failed save rolls back, with Retry | Same tests, and the [device flow](integration_test/read_flow_test.dart) |
+| Double taps send one request | [View model tests](test/features/notices/presentation/view_models/notice_read_view_model_test.dart) |
+| Read state survives a restart | [Wiring tests](test/config/dependencies_test.dart), and the [device flow](integration_test/read_flow_test.dart) |
+| **States** | |
+| Loading, empty and error, plus "You're all caught up" | [Screenshots](#screenshots), [screen tests](test/features/notices/presentation/widgets/notices_screen_test.dart) |
+| **Stack and rules** | |
+| Riverpod codegen, go_router, Dio, freezed | [`pubspec.yaml`](pubspec.yaml) |
+| Screens never import the data layer | [Architecture test](test/architecture_test.dart) |
+| English and Bangla, no hard-coded text | [Translations](assets/translations), [key check](test/translations_test.dart) |
+| Colours and spacing from the theme, light and dark | [Theme](lib/core/theme) |
+| 12 notices, and a switch that fails the next load or save once | [Mock data](assets/mock/notices.json), [debug switches](lib/core/debug/debug_switches.dart) |
+| **Bonus** | |
+| Category chips | [Filter](lib/features/notices/presentation/view_models/notice_filter_view_model.dart) |
+| Swipe to mark read or unread, with Undo | [View model](lib/features/notices/presentation/view_models/notice_read_view_model.dart) |
+| Attachment chip | [Chip](lib/features/notices/presentation/widgets/attachment_chip.dart) |
 
 ## Run it
 
-You need Flutter **3.50.2** (stable, Dart 3.14) and an Android emulator or phone (Android SDK with NDK 28.2), or Xcode for iOS.
+You need Flutter **3.50.2** (stable, Dart 3.14) and an Android emulator or phone (Android SDK with NDK 28.2).
 
 ```bash
 flutter pub get
@@ -30,21 +72,19 @@ The generated files (`*.g.dart`, `*.freezed.dart`) are committed, so the app run
 dart run build_runner build --delete-conflicting-outputs
 ```
 
-Checks, the same ones CI runs:
+The iOS project is included, but I haven't built or run it.
 
-```bash
-dart format --output=none --set-exit-if-changed .
-flutter analyze
-flutter test
-```
+## Screenshots
 
-Integration tests need a running emulator or phone:
+All taken on one emulator (Pixel 7, Android 16). The three main screens are at the top of this page.
 
-```bash
-flutter test integration_test
-```
+| Loading | Empty | Error |
+|:---:|:---:|:---:|
+| <img src="docs/screenshots/04-loading.png" width="240" alt="Title and five grey skeleton rows"> | <img src="docs/screenshots/05-empty.png" width="240" alt="Megaphone icon with the text No notices yet"> | <img src="docs/screenshots/06-error.png" width="240" alt="Warning icon, Couldn't load notices, and a Retry button"> |
 
-CI runs on pull requests into `main` and on pushes to `main`. It checks formatting, checks that the generated files are up to date, runs the analyzer and the tests, and builds a debug Android APK. `main` only accepts changes through a pull request with both CI jobs green.
+| All caught up | Dark mode | Bangla |
+|:---:|:---:|:---:|
+| <img src="docs/screenshots/07-caught-up.png" width="240" alt="Unread chip selected, with the text You're all caught up"> | <img src="docs/screenshots/08-dark.png" width="240" alt="The notice list in dark mode"> | <img src="docs/screenshots/09-bangla.png" width="240" alt="The notice list in Bangla, with Bangla digits"> |
 
 ## How to see every state
 
@@ -53,45 +93,28 @@ Every call to the mock API takes **5 seconds**, so loading and saving are easy t
 | State | How to see it |
 |---|---|
 | Loading | Start the app. The title and five skeleton rows show for 5 s. |
-| List | Wait for the load to finish. |
-| Opened and marked read | Tap an unread notice. It opens in place, "New" disappears and the unread count drops at once. |
+| Opened and marked read | Tap an unread notice. "New" disappears and the unread count drops at once. |
 | Save failed | Long-press the "Notices" title (debug builds only), turn on **Fail next save**, then open an unread notice. After 5 s it goes back to unread and the snackbar shows **RETRY**. |
 | Mark all read failed | Same switch, then tap **Mark all read**. Every notice it changed goes back to unread. |
-| Error | Turn on airplane mode and pull to refresh (or start the app offline). Or use **Fail next load** in the debug sheet. **Retry** recovers once you are back online. |
-| Empty | In `lib/features/notices/data/mock/mock_notices_adapter.dart`, find the `EMPTY-STATE TOGGLE` comment, comment out the line below it and uncomment the next one, then hot restart. |
+| Error | Turn on airplane mode and pull to refresh, or start the app offline. **Retry** recovers once you are back online. **Fail next load** in the debug sheet does the same without going offline. |
+| Empty | In [`mock_notices_adapter.dart`](lib/features/notices/data/mock/mock_notices_adapter.dart), find `EMPTY-STATE TOGGLE`, comment out the line below it, uncomment the next one, then hot restart. |
 | All caught up | Tap **Mark all read**, then the **Unread** chip. |
-| Swipe and Undo | Swipe any notice left or right. It flips between read and unread, and after the save a snackbar offers **UNDO**. |
-| Attachment | Notices 6, 9 and 12 in the mock data have a link. Tap the chip to open it. |
-| Bangla | Tap the translate icon in the app bar. |
+| Swipe and Undo | Swipe a notice left or right. It flips between read and unread, and after the save a snackbar offers **UNDO**. |
+| Attachment | "Exam routine published" has one. Tap the chip to open its link. |
+| Bangla | Tap **বাং** in the app bar. **EN** switches back. |
 | Dark mode | Switch the phone to dark mode. |
 | Read state after a restart | Open a notice, wait for the save, close the app fully and start it again. |
 
-The debug sheet is reachable only in debug builds and has no visible button, so it never shows up in screenshots.
-
 ## Architecture
-
-The app follows Flutter's [architecture recommendations](https://docs.flutter.dev/app-architecture/recommendations) and the naming of its [Compass case study](https://docs.flutter.dev/app-architecture/case-study): views and view models in `presentation/`, a `domain/` layer with the models and the repository contract, and a `data/` layer with services and the repository implementation.
 
 ```mermaid
 flowchart LR
-    P[presentation<br/>screens, widgets, view models] --> D[domain<br/>models, NoticesRepository, Failure]
+    P[presentation<br/>screen, widgets, view models] --> D[domain<br/>models, NoticesRepository, Failure]
     DA[data<br/>mock API, Dio client, storage, repository] --> D
-    C[config/dependencies.dart] -. overrides noticesRepositoryProvider .-> DA
+    C[config/dependencies.dart] -. connects .-> DA
 ```
 
-`presentation` never imports `data`. The only file that knows about `data` is `config/dependencies.dart`, which `main.dart` passes to `ProviderScope`. `test/architecture_test.dart` fails the build if any of these rules is broken.
-
-```
-lib/
-  app/        MaterialApp.router, themes, locale
-  config/     dependencies.dart, the composition root
-  core/       theme tokens, l10n, Dio, connectivity, debug switches, link launcher
-  routing/    go_router, as a provider
-  features/notices/
-    data/          mock adapter, API models, API client, storage, repository
-    domain/        Notice, NoticeFeed, Failure, RelativeTime, NoticesRepository
-    presentation/  view models and widgets
-```
+The app follows Flutter's [architecture recommendations](https://docs.flutter.dev/app-architecture/recommendations). `presentation` never imports `data`, and only `config/dependencies.dart` knows about both. A [test](test/architecture_test.dart) fails CI if that changes.
 
 How a tap becomes a saved read, or a rollback:
 
@@ -114,144 +137,162 @@ sequenceDiagram
     end
 ```
 
+The folder map, mock API contract and state details are in the [architecture guide](docs/ARCHITECTURE.md).
+
 ## Key decisions
 
 Each one: what I decided, why, and what it costs.
 
-**The mock API waits 5 seconds.**
-The brief asks for 5 s in two places and "about half a second" in one. I went with 5 s, as one constant (`kMockDelay`), because it makes the skeleton and the optimistic update easy to see.
-Trade-off: the app feels slow on purpose. Tests inject a zero delay.
+**The mock API waits 5 seconds.**\
+The brief asks for 5 s in two places and "about half a second" in one. I went with 5 s, as one constant (`kMockDelay`), because it makes the skeleton and the optimistic update easy to see.\
+*Trade-off:* the app feels slow on purpose. Tests inject their own short delay.
 
-**The mock lives inside Dio, as an `HttpClientAdapter`.**
-The app's real network code runs unchanged: Dio, error mapping and JSON parsing. A real backend would only drop one override in `config/dependencies.dart`.
-Trade-off: a little more code than returning a hard-coded list from the repository.
+**The mock lives inside Dio, as an `HttpClientAdapter`.**\
+The app's real network code runs unchanged: Dio, error mapping and JSON parsing. A real backend would only drop one override in `config/dependencies.dart`.\
+*Trade-off:* a little more code than returning a hard-coded list.
 
-**Failures are never random.**
-They come only from the debug switches ("fail next load", "fail next save", each fails once) and from having no connection (checked with `connectivity_plus`). So every error state can be shown on demand, and tests are not flaky.
-Trade-off: the offline check is mine, not a real socket error. The error arrives after the 5 s delay, so Retry in airplane mode visibly loads again first.
+**Read changes live in their own view model, `NoticeReadViewModel`.**\
+Pull to refresh rebuilds the feed's view model, and Riverpod 3 throws when a rebuilt provider's `Ref` is used. A save in progress would then lose its rollback. This view model is never rebuilt, and a rollback restores only the notices that save changed. I wrote it by hand because Riverpod's Mutations API is still experimental.\
+*Trade-off:* one more view model, and the list joins two sources.
 
-**`published_at` is a full ISO date and time, and ages are measured against the server's `server_time`.**
-The brief's example has a time only, which can't give "Yesterday" or a weekday. The demo data has a fixed `server_time` (10 Dec 2026, 12:00 in Dhaka), so the times read the same on any day and on a phone with the wrong clock.
-Trade-off: "2 h ago" describes the server's frozen "now", not the real one.
+**Read state is saved on the phone only after the server confirms.**\
+A failed save leaves nothing behind to undo. On startup the mock server loads the same saved state, so the two agree after a restart.\
+*Trade-off:* closing the app during a save loses that read.
 
-**Filtering is client-side.**
-The list is already loaded, so switching chips is instant instead of another 5 s wait. The mock still serves `GET /notices?filter=unread`, as the brief's API table lists it.
-Trade-off: with thousands of notices this should move to the server with paging.
+**Failures are never random, and retrying is the student's choice.**\
+They come only from the debug switches and from having no connection, so every error can be shown on demand. Riverpod 3 also retries failed providers by itself, which would hide the error view, so I turned that off.\
+*Trade-off:* the offline check looks at the phone's connection, not a real socket error.
 
-**Read state is optimistic and lives in its own kept-alive view model (`NoticeReadViewModel`).**
-Pull to refresh rebuilds the feed's view model, and Riverpod 3 throws when a rebuilt provider's `Ref` is used. A save that was in flight would then lose its rollback. The read layer is never rebuilt, so a refresh during a save keeps the notice read, and a later failure still rolls back. A rollback restores exactly the notices that save changed, so it can't undo anything else.
-I wrote this by hand instead of using Riverpod's Mutations API because that API is still experimental, and the hand-written version is short and easy to explain.
-Trade-off: one more view model, and the list joins two sources (`displayedNotices`).
+**Filtering happens on the phone.**\
+The list is already loaded, so switching chips is instant instead of another 5 s wait. The mock still serves `GET /notices?filter=unread`, as the brief lists it.\
+*Trade-off:* thousands of notices would need filtering and paging on the server.
 
-**Read state is saved on the phone only after the server confirms.**
-It is stored with `shared_preferences` (`SharedPreferencesAsync`, the API its docs recommend for new code). A failed save leaves nothing behind to undo. On startup the mock server seeds itself from the same storage, so the app and the "server" agree after a restart.
-Trade-off: closing the app during a save loses that read, because the server never confirmed it.
+<details>
+<summary><b>More decisions: data, design, swipe and packages</b></summary>
 
-**Riverpod's automatic retry is off.**
-Riverpod 3 retries failing providers by itself. That would hide the error state: "fail next load" fails once and the retry would succeed straight away. Retry is always the student's choice.
+<br>
 
-**The domain throws `Failure` instead of returning a `Result` type.**
-Compass returns `Result`. Riverpod's `AsyncValue` already captures errors, so wrapping them in `Result` would mean doing it twice.
-Trade-off: the compiler doesn't force callers to handle failures. Every repository method documents that it throws only `Failure`.
+**`published_at` is a full date and time, and ages are measured against `server_time`.**\
+The brief's example has a time only, which can't give "Yesterday" or a weekday. The demo data has a fixed `server_time` (10 Dec 2026, 12:00 in Dhaka), so the times read the same on any day.\
+*Trade-off:* "2 h ago" describes the demo's frozen clock, not the real one.
 
-**A failed load shows the error view, even over an older list.**
-Going offline and pulling to refresh then always ends in the same state, with Retry. Otherwise the old list would stay and nothing would seem to happen.
-Trade-off: the student loses sight of notices already loaded until Retry works.
+**A failed load shows the error view, even over an older list.**\
+Going offline and pulling to refresh then always ends in the same state, with Retry.\
+*Trade-off:* the student loses sight of loaded notices until Retry works.
 
-**RETRY in the snackbar is amber.**
-The wireframe draws it amber, which is not one of the four brand colours. It gets its own theme token (`AppColors.snackbarAction`) instead of a literal, with a darker amber in dark mode for 5.1:1 contrast on the light snackbar.
+**The domain throws `Failure` instead of returning a `Result` type.**\
+Flutter's Compass sample returns `Result`. Riverpod's `AsyncValue` already captures errors, so that would mean doing it twice.\
+*Trade-off:* the compiler doesn't force callers to handle failures.
 
-**Unread never relies on colour alone.**
-An unread notice has a bold title, a "New" label and full opacity; a read one is regular weight and faded. Screen readers hear "Unread".
+**Unread never relies on colour alone.**\
+An unread notice has a bold title, a "New" label and full opacity. Screen readers hear "Unread".
 
-**The language toggle is an icon, and the debug switches open from a long press on the title.**
-"Mark all read" has to fit beside the title on a 360 dp phone at large text sizes, in Bangla too. A word-sized language button didn't leave room.
-Trade-off: the toggle is less explicit, so it has a tooltip ("Switch to Bangla").
+**The language button shows the language it switches to.**\
+The wireframe has no language button, but the brief requires Bangla, and one tap lets you check it. It says "বাং" in English and "EN" in Bangla. Short labels leave room for "Mark all read" on a small phone, and screen readers hear the full phrase.
 
-**Swipe Undo appears after the save, not at the swipe.**
-The save takes 5 s. An Undo offered at once would race its own save and need a request queue.
-Trade-off: Undo shows about 5 s after the swipe.
+**The unread count sits on the Unread chip only.**\
+The brief asks for one badge, and the wireframe shows none beside the title.
 
-**Mark unread is a real save.**
-Seven of the twelve mock notices start read. Without saving "unread", a swiped notice would come back read after a restart. So the mock has one route the brief's table doesn't list, `POST /notices/{id}/unread`, and the phone keeps a second set of ids.
+**RETRY in the snackbar is amber.**\
+The wireframe draws it amber, which isn't one of the four brand colours, so it has its own theme colour.
 
-**Only http and https links make an attachment chip.**
-Relative paths, `mailto:` and `javascript:` links are dropped in the data layer, so a chip never fails to open or runs something other than a web page. Links open with `url_launcher` in the phone's browser or PDF viewer.
+**The debug switches have no visible button.**\
+A long press on the title opens them, in debug builds only, so they never show in screenshots.
 
-**`build.yaml` sets snake_case JSON once.**
-The models need no `@JsonKey` annotations.
+**Undo appears after the save, not at the swipe.**\
+An Undo offered at once would race the save it is undoing.\
+*Trade-off:* it shows about 5 s after the swipe.
 
-**Packages I chose myself** (the brief names the others): `shared_preferences` for local storage, `connectivity_plus` for the offline check, `intl` for Bangla digits, and `url_launcher` for attachments. There is no UI kit: the skeleton, badge and state views are built from theme tokens.
+**Mark unread is a real save.**\
+Seven of the twelve notices start read. Without saving "unread", a swiped notice would come back read after a restart. So the mock has one extra call, `POST /notices/{id}/unread`.
 
-## Testing
+**Only http and https links become an attachment chip.**\
+Other links are dropped in the data layer, so a chip can only open a web page.
 
-253 unit and widget tests run in CI on every pull request. There are no real waits: the mock delay is injected, and widget tests move time with `tester.pump`. Fakes are hand-written (`testing/fakes/`), with no mocking package.
+**Packages I chose myself** (the brief names the others): `shared_preferences` for local storage, `connectivity_plus` for the offline check, `intl` for Bangla digits and `url_launcher` for attachments. There is no UI kit.
 
-- **Data:** every mock route, each debug switch failing exactly once, offline giving a connection error, unknown routes giving 404, API model to domain mapping, link filtering, `DioException` to `Failure`, the read and unread sets saved on the phone, and the merge of server and phone state.
-- **Domain:** relative time against `server_time`, text by language, attachment names.
-- **View models:**
-  - Read shows at once, persists on success, and rolls back on failure with a snackbar event.
-  - A double tap sends one request.
-  - A refresh during a save keeps the change.
-  - A failed mark-all restores exactly what it changed.
-  - Swipe and Undo.
-- **Widgets:**
-  - The 5-row skeleton, and the empty, error and caught-up views.
-  - Retry, and pull to refresh on every view.
-  - Expand in place, and the snackbar's Retry and timing.
-  - Semantics, Bangla, and no overflow on a 360 dp phone at double text size.
-- **Wiring and rules:** `dependencies_test.dart` runs the real app wiring, including a restart. `architecture_test.dart` checks the layer rules. `translations_test.dart` checks that `en.json` and `bn.json` have the same keys.
-- **Integration** (`integration_test/`, on an emulator): launch, then open a notice, then restart, and it is still read. Fail a save, roll back, then Retry. Swipe a read notice to unread, restart, and it is still unread.
+</details>
 
-No golden tests, because they break across fonts and operating systems. No coverage target: each requirement has a test that proves it.
+## Testing and CI
+
+**264 unit and widget tests** run on every pull request, along with a formatting check, the analyzer, a check that generated files are up to date, and a debug Android build. `main` only accepts pull requests with both CI jobs green.
+
+[![All checks passed on pull request 9: android-build, check and GitGuardian](docs/screenshots/10-ci-passed.png)](https://github.com/SiamFS/notice-101/actions/runs/48975684111)
+
+*Checks on pull request #9. Click for that run, or see [all runs](https://github.com/SiamFS/notice-101/actions/workflows/ci.yml).*
+
+Run the same checks yourself:
+
+```bash
+dart format --output=none --set-exit-if-changed .
+flutter analyze
+flutter test
+```
+
+Three more flows run on an emulator or phone, with real storage. They are not part of CI:
+
+```bash
+flutter test integration_test
+```
+
+- **What I focused on:** the optimistic saves. The tests cover rollback, double taps, a refresh during a save, and a failed "Mark all read" restoring only what it changed.
+- **Layout:** tests check for overflow on a small phone at double text size.
+- **No real waits in unit and widget tests:** the mock delay is injected, and widget tests move time forward themselves.
+- **Fakes are hand-written** ([`testing/`](testing)), with no mocking package.
+- **Checked on an emulator, outside the test suite:** airplane mode and Retry after reconnecting, dark mode, Bangla, and a full restart.
 
 ## What I cut
 
-- **Known limits:**
-  - Two failures close together show only the latest snackbar. The other notice is already back to unread and can simply be opened again.
-  - RETRY on a failed "Mark all read" does nothing while a single save is still running.
-  - Opening a card while its own unread save is running opens it but leaves it unread.
-  - The integration tests stub the connection as online, so airplane mode is a manual check.
-- No real backend, no accounts, and no paging. The brief asks for a mock.
-- No push notifications and no offline cache of the notices themselves. Only the read state is stored.
-- No golden tests and no coverage gate (see [Testing](#testing)).
+- **No real backend, accounts or paging.** The brief asks for a mock.
+- **No offline copy of the notices.** Only read state is stored.
+- **No custom app icon.** The launch icon is still Flutter's default.
+- **No golden tests**, because they break across fonts and operating systems.
+
+Known limits:
+
+- Two failures close together show only the latest snackbar. The other notice is already back to unread and can be opened again.
+- RETRY on a failed "Mark all read" does nothing while a single save is still running.
+- Opening a card while its own "unread" save is running opens it but leaves it unread.
 
 ## What I'd do with more time
 
-- Cache the last loaded list, so offline shows old notices with a banner instead of the error view.
+- Keep the last loaded list, so offline shows old notices with a banner instead of the error view.
 - Queue saves made offline and send them when the connection returns.
-- Paging and server-side filtering for long lists.
+- Add paging and server-side filtering for long lists.
 - Run the integration tests in CI on an Android emulator.
-- A per-notice save queue, so Undo could appear at the moment of the swipe.
+- Queue saves per notice, so Undo could appear at the moment of the swipe.
 
-## How this scales
+<details>
+<summary><b>How this would scale past one feature</b></summary>
 
-One app with feature folders is the right size for one feature. This matches Flutter's [Compass app](https://docs.flutter.dev/app-architecture/case-study) and Code With Andrea's [feature-first layout](https://codewithandrea.com/articles/flutter-project-structure/). Very Good Ventures also keeps small apps in one package with [layers](https://verygood.ventures/blog/very-good-flutter-architecture).
+<br>
 
-Past about three features, or once several apps share code, I would move to one package per feature and per layer in a Dart pub workspace. That is Very Good Ventures' [feature-first clean architecture](https://engineering.verygood.ventures/architecture/ffca/overview/), with `core` as a shared package. The rules `architecture_test.dart` checks today would then be package dependencies that the compiler enforces.
+One app with feature folders fits one feature. It matches Flutter's [Compass app](https://docs.flutter.dev/app-architecture/case-study) and Code With Andrea's [feature-first layout](https://codewithandrea.com/articles/flutter-project-structure/).
+
+Past about three features, or once several apps share code, I would move to one package per feature in a Dart pub workspace, with `core` as a shared package. The compiler would then enforce the rules that `architecture_test.dart` checks today.
+
+</details>
 
 ## How I used AI
 
-I built this with Claude Code in VS Code, which the brief allows. How I worked:
+I built this with Claude Code in VS Code, which the brief allows.
 
-- **Rules file.** A rules file for the AI (`AGENTS.md`) held the brief's requirements, the architecture rules and the definition of done. It is kept out of the repo.
-- **Plan before code.** For every branch, the AI first wrote a plan: files, scenarios, edge cases, an audit against the brief and optimizations. I approved it before any code was written.
-- **I made the decisions.** I chose the scope, the branch structure, the 5 s delay, how the app bar should look, and the bonus features. I also reviewed every commit message and approved every commit and pull request.
-- **Every branch was verified.** Format, analyze, tests and the generated-code check ran on each commit, plus a separate code review before merging.
+- **Rules first.** A local rules file (`AGENTS.md`, not in the repo) held the brief's requirements, the architecture rules and the definition of done.
+- **Plan before code.** For each branch, the AI wrote a plan with scenarios and edge cases, and I approved it before any code was written.
+- **I made the decisions.** I chose the scope, the branches, how the app bar looks and which bonus features to build.
+- **Checks on every branch.** Formatting, analyzer, tests and generated code.
 
-The prompts that shaped the build, grouped by stage and lightly edited: [docs/ai/AI_PROMPTS.md](docs/ai/AI_PROMPTS.md).
+### Prompt log
 
-## Screenshots
+[![Open the AI prompt log](https://img.shields.io/badge/Open_the_AI_prompt_log-0891B2?style=for-the-badge)](docs/ai/AI_PROMPTS.md)
 
-Not added yet. They will be taken on one emulator, all at the same size, and saved in `docs/screenshots/`:
-- list
-- opened notice
-- save failed
-- loading
-- empty
-- error
-- all caught up
-- dark mode
-- Bangla
+My prompts, grouped by chat session. They are edited for clarity, and some are combined or left out.
 
-There will also be a 30-second screen recording.
+## Documentation
+
+| Document | What's in it |
+|---|---|
+| [Architecture guide](docs/ARCHITECTURE.md) | Layers, folder map, mock API, state and read flow |
+| [AI prompt log](docs/ai/AI_PROMPTS.md) | The prompts behind the build, by session |
+| [CI workflow](.github/workflows/ci.yml) | What runs on each pull request |
+| [Security policy](SECURITY.md) | How to report a problem |

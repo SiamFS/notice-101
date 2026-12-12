@@ -76,3 +76,12 @@ Used Claude Code throughout the assessment with superpower plugin. Each section 
 - good but the language switch needs a proper animation and transition. need the implementation smooth and optimized. make the plan.
 - ok do it.
 - Publish the branch and open a pr.
+
+## Session 7 (12 December)
+
+- what next?
+- before creating the readme, research relevant git repo and analyze their readme structures and presentation styles to determine the best approach for presenting this assessment professionally. review the attached assessment brief and ensure the readme covers all relevant requirements. Include ci workflow screenshots as evidence check the attached image, a Prompt Log section with a direct link or button to open it, and clear documentation links or buttons for easy access. Organize everything with appropriate sections, navigation, screenshots and badges where relevant. Keep the design clean, visually appealing, professional and easy for reviewers to navigate. base everything on the actual project structure and available documentation without inventing features, screenshots, or completed requirements. no edit just tell me in the chat.
+- now make a plan
+- did you add video in the plan?
+- now make a todo list then implement all
+- now open a pr
