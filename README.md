@@ -60,12 +60,36 @@ What the brief asks of the app, and where to check it.
 
 ## Run it
 
+### Without Flutter: install the APK
+
+| Where | Download | Size |
+|---|---|---|
+| Android phone, or an emulator on an Apple Silicon Mac | [notice-101-phone-arm64.apk](https://github.com/SiamFS/notice-101/releases/download/v1.0.0/notice-101-phone-arm64.apk) | 19 MB |
+| Emulator on a Windows, Linux or Intel Mac computer | [notice-101-emulator-x64.apk](https://github.com/SiamFS/notice-101/releases/download/v1.0.0/notice-101-emulator-x64.apk) | 20 MB |
+
+On a phone, open the file and allow the install if Android asks. On an emulator, drag the file onto its window. They need Android 7 or newer and don't run on old 32-bit phones.
+
+Android may warn about the app because it isn't from the Play Store. If the install fails and you already have a copy of the app, uninstall that one first.
+
+These are release builds with the debug menu left on, so every state below can be shown.
+
+### With Flutter
+
 You need Flutter **3.50.2** (stable, Dart 3.14) and an Android emulator or phone (Android SDK with NDK 28.2).
 
 ```bash
 flutter pub get
 flutter run
 ```
+
+**First time with Flutter?** Install [Flutter](https://docs.flutter.dev/install) and [Android Studio](https://developer.android.com/studio), which brings the Android SDK and an emulator. Then run:
+
+```bash
+flutter doctor                      # lists what is still missing
+flutter doctor --android-licenses   # accepts the Android licences
+```
+
+`flutter pub get` downloads every library in the right version, so there is nothing else to set up.
 
 The generated files (`*.g.dart`, `*.freezed.dart`) are committed, so the app runs without code generation. After changing a `@riverpod`, `@freezed` or JSON model file, regenerate them:
 
@@ -95,7 +119,7 @@ Every call to the mock API takes **5 seconds**, so loading and saving are easy t
 |---|---|
 | Loading | Start the app. The title and five skeleton rows show for 5 s. |
 | Opened and marked read | Tap an unread notice. "New" disappears and the unread count drops at once. |
-| Save failed | Long-press the "Notices" title (debug builds only), turn on **Fail next save**, then open an unread notice. After 5 s it goes back to unread and the snackbar shows **RETRY**. |
+| Save failed | Long-press the "Notices" title, turn on **Fail next save**, then open an unread notice. After 5 s it goes back to unread and the snackbar shows **RETRY**. |
 | Mark all read failed | Same switch, then tap **Mark all read**. Every notice it changed goes back to unread. |
 | Error | Turn on airplane mode and pull to refresh, or start the app offline. **Retry** recovers once you are back online. **Fail next load** in the debug sheet does the same without going offline. |
 | Empty | In [`mock_notices_adapter.dart`](lib/features/notices/data/mock/mock_notices_adapter.dart), find `EMPTY-STATE TOGGLE`, comment out the line below it, uncomment the next one, then hot restart. |
@@ -198,7 +222,7 @@ The brief asks for one badge, and the wireframe shows none beside the title.
 The wireframe draws it amber, which isn't one of the four brand colours, so it has its own theme colour.
 
 **The debug switches have no visible button.**\
-A long press on the title opens them, in debug builds only, so they never show in screenshots.
+A long press on the title opens them, so they never show in screenshots. They exist in debug builds, and in the downloadable APKs through `--dart-define=DEBUG_MENU=true`. A normal release build doesn't have them.
 
 **Undo appears after the save, not at the swipe.**\
 An Undo offered at once would race the save it is undoing.\
