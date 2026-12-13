@@ -6,12 +6,21 @@ A single-screen notice board for students, built with Flutter. Unread notices st
 [![Flutter 3.50.2](https://img.shields.io/badge/Flutter-3.50.2-0891B2?logo=flutter&logoColor=white)](https://docs.flutter.dev/)
 [![Riverpod 3](https://img.shields.io/badge/Riverpod-3-0891B2)](https://riverpod.dev/)
 
+[![Watch the demo](https://img.shields.io/badge/Watch_the_demo-E5484D?style=for-the-badge&logo=youtube&logoColor=white)](https://youtu.be/0IeLvTqkVfY)
 [![Run it](https://img.shields.io/badge/Run_it-0891B2?style=for-the-badge)](#run-it)
 [![Screenshots](https://img.shields.io/badge/Screenshots-0F2530?style=for-the-badge)](#screenshots)
 [![Key decisions](https://img.shields.io/badge/Key_decisions-0F2530?style=for-the-badge)](#key-decisions)
 [![Architecture](https://img.shields.io/badge/Architecture-0F2530?style=for-the-badge)](docs/ARCHITECTURE.md)
 [![Plans](https://img.shields.io/badge/Plans-0F2530?style=for-the-badge)](docs/plans/README.md)
 [![AI prompt log](https://img.shields.io/badge/AI_prompt_log-0F2530?style=for-the-badge)](docs/ai/AI_PROMPTS.md)
+
+### Demo video
+
+https://github.com/user-attachments/assets/977a5b33-5374-44d5-8c83-6f54c2edb285
+
+Press play above, or **[watch it on YouTube](https://youtu.be/0IeLvTqkVfY)**. It shows loading, empty and error states, a failed save with Retry, both debug switches, filters, swipe, an attachment, dark mode and Bangla.
+
+**Please note: parts of this video are sped up to show the features in a short time.**
 
 ### Download
 
@@ -23,15 +32,29 @@ A single-screen notice board for students, built with Flutter. Unread notices st
 
 Not sure? Take the first one. [How to install it](#run-it), or see [all releases](https://github.com/SiamFS/notice-101/releases).
 
-| Notices | Opened in place | Save failed |
+### Screenshots
+
+All taken on one emulator (Pixel 7, Android 16). Click a picture to see it full size.
+
+**To open the debug switches, long-press the "Notices" title at the top of the app. Then turn on "Fail next load" or "Fail next save".**
+
+| Notices | Opened in place | Save failed, with Retry |
 |:---:|:---:|:---:|
-| <img src="docs/screenshots/01-list.png" width="240" alt="Notice list with five unread notices in bold, each labelled New"> | <img src="docs/screenshots/02-opened.png" width="240" alt="First notice opened in place, its New label gone and the unread count down to four"> | <img src="docs/screenshots/03-save-failed.png" width="240" alt="A notice back to unread, with a snackbar saying Couldn't mark as read and a Retry button"> |
+| <a href="docs/screenshots/01-list.png"><img src="docs/screenshots/01-list.png" width="240" alt="Notice list with five unread notices in bold, each labelled New" title="Click to see it full size"></a> | <a href="docs/screenshots/02-opened.png"><img src="docs/screenshots/02-opened.png" width="240" alt="First notice opened in place, its New label gone and the unread count down to four" title="Click to see it full size"></a> | <a href="docs/screenshots/03-save-failed.png"><img src="docs/screenshots/03-save-failed.png" width="240" alt="A notice back to unread, with a snackbar saying Couldn't mark as read and a Retry button" title="Click to see it full size"></a> |
+
+| Loading | Empty | Error, with Retry | All caught up | Debug switches |
+|:---:|:---:|:---:|:---:|:---:|
+| <a href="docs/screenshots/04-loading.png"><img src="docs/screenshots/04-loading.png" width="150" alt="Title and five grey skeleton rows" title="Click to see it full size"></a> | <a href="docs/screenshots/05-empty.png"><img src="docs/screenshots/05-empty.png" width="150" alt="Megaphone icon with the text No notices yet" title="Click to see it full size"></a> | <a href="docs/screenshots/06-error.png"><img src="docs/screenshots/06-error.png" width="150" alt="Warning icon, Couldn't load notices, and a Retry button" title="Click to see it full size"></a> | <a href="docs/screenshots/07-caught-up.png"><img src="docs/screenshots/07-caught-up.png" width="150" alt="Unread chip selected, with the text You're all caught up" title="Click to see it full size"></a> | <a href="docs/screenshots/14-debug-switches.png"><img src="docs/screenshots/14-debug-switches.png" width="150" alt="The debug panel with Fail next load off and Fail next save on" title="Click to see it full size"></a> |
+
+| Swipe | Undo | Attachment | Dark mode | Bangla |
+|:---:|:---:|:---:|:---:|:---:|
+| <a href="docs/screenshots/11-swipe.png"><img src="docs/screenshots/11-swipe.png" width="150" alt="A notice swiped to the right, with Mark as read showing behind it" title="Click to see it full size"></a> | <a href="docs/screenshots/12-undo.png"><img src="docs/screenshots/12-undo.png" width="150" alt="The swiped notice now read, with a snackbar saying Marked as read and an Undo button" title="Click to see it full size"></a> | <a href="docs/screenshots/13-attachment.png"><img src="docs/screenshots/13-attachment.png" width="150" alt="The exam routine PDF open in a panel over the app" title="Click to see it full size"></a> | <a href="docs/screenshots/08-dark.png"><img src="docs/screenshots/08-dark.png" width="150" alt="The notice list in dark mode" title="Click to see it full size"></a> | <a href="docs/screenshots/09-bangla.png"><img src="docs/screenshots/09-bangla.png" width="150" alt="The notice list in Bangla, with Bangla digits" title="Click to see it full size"></a> |
 
 ## Contents
 
+- [Screenshots](#screenshots)
 - [Requirements checklist](#requirements-checklist)
 - [Run it](#run-it)
-- [Screenshots](#screenshots)
 - [How to see every state](#how-to-see-every-state)
 - [Architecture](#architecture)
 - [Key decisions](#key-decisions)
@@ -72,14 +95,14 @@ What the brief asks of the app, and where to check it.
 
 ### Without Flutter: install the APK
 
-**[Download notice-101.apk](https://github.com/SiamFS/notice-101/releases/latest/download/notice-101.apk)** (36 MB). The same file works on phones and emulators.
+Get `notice-101.apk` from [Download](#download) at the top of this page, then:
 
 - **Phone:** open the file, and allow the install if Android asks.
 - **Emulator:** drag the file onto its window.
 
 It needs Android 7 or newer and doesn't run on old 32-bit phones. Android may warn about the app because it isn't from the Play Store. If the install fails and you already have a copy of the app, uninstall that one first.
 
-This is a release build with the debug menu left on, so every state below can be shown.
+This is a release build with the debug menu left on, so you can show a failed load or save. Only the empty state needs a code change.
 
 ### With Flutter
 
@@ -107,18 +130,6 @@ dart run build_runner build --delete-conflicting-outputs
 
 The iOS project is included, but I haven't built or run it.
 
-## Screenshots
-
-All taken on one emulator (Pixel 7, Android 16). The three main screens are at the top of this page.
-
-| Loading | Empty | Error |
-|:---:|:---:|:---:|
-| <img src="docs/screenshots/04-loading.png" width="240" alt="Title and five grey skeleton rows"> | <img src="docs/screenshots/05-empty.png" width="240" alt="Megaphone icon with the text No notices yet"> | <img src="docs/screenshots/06-error.png" width="240" alt="Warning icon, Couldn't load notices, and a Retry button"> |
-
-| All caught up | Dark mode | Bangla |
-|:---:|:---:|:---:|
-| <img src="docs/screenshots/07-caught-up.png" width="240" alt="Unread chip selected, with the text You're all caught up"> | <img src="docs/screenshots/08-dark.png" width="240" alt="The notice list in dark mode"> | <img src="docs/screenshots/09-bangla.png" width="240" alt="The notice list in Bangla, with Bangla digits"> |
-
 ## How to see every state
 
 Every call to the mock API takes **5 seconds**, so loading and saving are easy to see.
@@ -133,7 +144,7 @@ Every call to the mock API takes **5 seconds**, so loading and saving are easy t
 | Empty | In [`mock_notices_adapter.dart`](lib/features/notices/data/mock/mock_notices_adapter.dart), find `EMPTY-STATE TOGGLE`, comment out the line below it, uncomment the next one, then hot restart. |
 | All caught up | Tap **Mark all read**, then the **Unread** chip. |
 | Swipe and Undo | Swipe a notice left or right. It flips between read and unread, and after the save a snackbar offers **UNDO**. |
-| Attachment | "Exam routine published" has one. Tap the chip to open a sample PDF. |
+| Attachment | "Exam routine published" has one. Tap the chip to open a sample PDF over the app, and **✕** to come back. The notice is now read. It needs a connection. |
 | Bangla | Tap **বাং** in the app bar. **EN** switches back. |
 | Dark mode | Switch the phone to dark mode. |
 | Read state after a restart | Open a notice, wait for the save, close the app fully and start it again. |
@@ -248,7 +259,7 @@ Other links are dropped in the data layer, so a chip can only open a web page.
 
 ## Testing and CI
 
-**265 unit and widget tests** run on every pull request that touches the app, along with a formatting check, the analyzer, a check that generated files are up to date, and a debug Android build. Pull requests that change only docs skip these. `main` only accepts pull requests with both CI jobs passed or skipped.
+**271 unit and widget tests** run on every pull request that touches the app, along with a formatting check, the analyzer, a check that generated files are up to date, and a debug Android build. Pull requests that change only docs skip these. `main` only accepts pull requests with both CI jobs passed or skipped.
 
 [![All checks passed on pull request 10: android-build, changes, check and GitGuardian](docs/screenshots/10-ci-passed.png)](https://github.com/SiamFS/notice-101/actions/runs/48990256259)
 
@@ -307,7 +318,7 @@ Past about three features, or once several apps share code, I would move to one 
 
 ## How I used AI
 
-I built this with Claude Code in VS Code, which the brief allows.
+I built this with Claude Code in VS Code and the [Superpowers](https://github.com/obra/superpowers) plugin. The brief allows AI tools.
 
 - **Rules first.** [`AGENTS.md`](AGENTS.md) holds the rules the AI worked under: the brief's requirements, the architecture rules and the definition of done.
 - **Plan before code.** For each feature branch, the AI wrote a plan with scenarios and edge cases, and I approved it before any code was written. The plans are in [`docs/plans/`](docs/plans/README.md).
@@ -318,7 +329,7 @@ I built this with Claude Code in VS Code, which the brief allows.
 
 [![Open the AI prompt log](https://img.shields.io/badge/Open_the_AI_prompt_log-0891B2?style=for-the-badge)](docs/ai/AI_PROMPTS.md)
 
-My prompts, grouped by chat session. They are edited for clarity, and some are combined or left out.
+My prompts, grouped by chat session.
 
 ## Documentation
 

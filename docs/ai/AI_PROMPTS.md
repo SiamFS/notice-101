@@ -107,4 +107,12 @@ Used Claude Code throughout the assessment with superpower plugin. Each section 
 
 - the attachments should not open an example page generate sample PDFs that match each notice
 - open pr
+- can you make the 30 second video? did they mention I need to talk?
+- wait, when you open the PDF, that notice is not marked as read?
+- what do you think it should be?
+- ok do it in this branch
 
+## Session 10 (13 December)
+
+- the demo video opens on youtube when I click it. how can I play it directly inside the github readme instead?
+- i have uploaded the video in github issues, now add it to the readme

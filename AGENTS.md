@@ -273,7 +273,7 @@ Write for someone who has never seen the project. Use short sentences, plain wor
 | [Implementation plans](docs/plans/README.md) | The plan behind each branch |
 | [AI prompt log](docs/ai/AI_PROMPTS.md) | The prompts behind the build |
 
-- **Prompt log:** add prompts at the end of each session. Light edits for clarity are fine, but never invent a prompt. Remove private data. The word-for-word record stays in `.docs/`.
+- **Prompt log:** add the user's prompts to `docs/ai/AI_PROMPTS.md` automatically, without being asked. Follow the file's structure: one section per chat session with its date, and one bullet per prompt, in order. Remove private data. The word-for-word record stays in `.docs/`.
 - **Keep docs true.** When behaviour changes, update every document that describes it.
 - **Never commit** the brief, `.docs/`, `CLAUDE.md` or secrets.
 
