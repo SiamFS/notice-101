@@ -116,3 +116,4 @@ Used Claude Code throughout the assessment with superpower plugin. Each section 
 
 - the demo video opens on youtube when I click it. how can I play it directly inside the github readme instead?
 - i have uploaded the video in github issues, now add it to the readme
+- the download links in the readme still give the old app version update and opne a pr
