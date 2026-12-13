@@ -60,7 +60,7 @@
       "body_bn": "ডিসেম্বরের ফাইনাল পরীক্ষার রুটিন প্রকাশিত হয়েছে। প্রতিটি বিষয়ের তারিখ দেখে নিন।",
       "published_at": "2026-12-10T11:40:00+06:00",
       "is_read": false,
-      "link": "https://github.com/SiamFS/notice-101/blob/main/assets/mock/attachments/exam-routine.pdf"
+      "link": "https://siamfs.github.io/notice-101/assets/mock/attachments/exam-routine.pdf"
     },
     {
       "id": "n_007",
@@ -91,7 +91,7 @@
       "body_bn": "মডেল টেস্ট ১-এর ফলাফল প্রকাশিত হয়েছে। সংযুক্ত ফাইলে আপনার নম্বর দেখুন।",
       "published_at": "2026-12-05T15:00:00+06:00",
       "is_read": true,
-      "link": "https://github.com/SiamFS/notice-101/blob/main/assets/mock/attachments/model-test-1-results.pdf"
+      "link": "https://siamfs.github.io/notice-101/assets/mock/attachments/model-test-1-results.pdf"
     },
     {
       "id": "n_010",
@@ -122,7 +122,7 @@
       "body_bn": "পরীক্ষার হলে প্রবেশপত্র ও স্বচ্ছ কলমদানি সঙ্গে আনুন। মোবাইল ফোন আনা নিষেধ।",
       "published_at": "2026-11-28T10:00:00+06:00",
       "is_read": true,
-      "link": "https://github.com/SiamFS/notice-101/blob/main/assets/mock/attachments/exam-hall-guidelines.pdf"
+      "link": "https://siamfs.github.io/notice-101/assets/mock/attachments/exam-hall-guidelines.pdf"
     }
   ]
 }

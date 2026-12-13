@@ -48,6 +48,7 @@
 - **Why:** simplest to learn: swipe either way flips read/unread. The background label says which way it will go.
 
 ### D6. Opening an attachment does not mark the notice read
+- **Changed on 2026-12-13:** it now does. See [sample attachments](2026-12-13-sample-attachments.md).
 - **Why:** the brief only marks read "on open" of the notice. The brief is silent on attachments, so this is our choice.
 
 ### D7. Only absolute http/https links count

@@ -2,7 +2,7 @@ name: notice_101
 description: "Notice 101: a single-screen notice board for students."
 publish_to: 'none'
 
-version: 1.0.2+3
+version: 1.0.2+4
 
 environment:
   sdk: ^3.14.2

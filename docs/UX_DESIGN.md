@@ -167,10 +167,13 @@ Full design: [optimistic read plan](plans/2026-12-10-optimistic-read.md).
    - **Trade-off:** it shows about 5 s after the swipe.
 3. **Swiping an open notice to unread closes it**, because an unread notice reads as closed.
 4. **Screen readers get the swipe as an action on the card**: "Mark as read" or "Mark as unread".
-5. **An attachment chip shows the file name, even on a closed card.** Tapping it opens the link outside the app. It doesn't open the notice or mark it read.
+5. **An attachment chip shows the file name, even on a closed card.** Tapping it opens the link in a browser panel over the app, and closing the panel leads back to the notices. The notice is marked read, but its card stays closed.
    - **Why:** the student can see which notices have a file without opening them.
-   - **Trade-off:** those cards are taller.
-   - If nothing can open the link, a snackbar says "Couldn't open the attachment".
+   - **Why it marks the notice read:** a student who has opened the exam routine has seen the notice, so "New" would be wrong.
+   - **Trade-off:** those cards are taller. A student can also open the file without reading the notice's text; swiping makes it unread again.
+   - Under Unread, the notice leaves the list, as it does after a swipe.
+   - If nothing can open the link, a snackbar says "Couldn't open the attachment" and the notice stays unread.
+   - If the save fails while the file is open, the notice goes back to unread, but the Retry snackbar may close before the student returns.
 
 Full design: [bonus plan](plans/2026-12-10-feature-bonus.md).
 

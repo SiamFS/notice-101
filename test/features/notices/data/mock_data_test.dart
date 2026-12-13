@@ -79,7 +79,7 @@ void main() {
   test('every attachment link has its PDF in the repository, and no PDF is '
       'left over', () {
     const folder = 'assets/mock/attachments';
-    const page = 'https://github.com/SiamFS/notice-101/blob/main/$folder/';
+    const page = 'https://siamfs.github.io/notice-101/$folder/';
     final links = notices.map((n) => n['link']).whereType<String>().toSet();
     final files = Directory(folder).listSync().whereType<File>();
 
