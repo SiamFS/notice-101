@@ -5,6 +5,7 @@ import 'package:flutter/semantics.dart' show CustomSemanticsAction;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:notice_101/core/l10n/app_locales.dart';
+import 'package:notice_101/core/links/link_launcher.dart';
 import 'package:notice_101/features/notices/domain/failures.dart';
 import 'package:notice_101/features/notices/domain/models/notice_category.dart';
 import 'package:notice_101/features/notices/domain/repositories/notices_repository.dart';
@@ -609,6 +610,106 @@ void main() {
         expect(paragraph.didExceedMaxLines, isFalse);
       });
     }
+  });
+
+  group('opening an attachment', () {
+    const body = 'The routine for the final exams is out.';
+
+    Future<void> pumpWithAttachment(
+      WidgetTester tester, {
+      LinkLauncher? launcher,
+    }) {
+      repository.feed = testFeed([
+        examUnread.copyWith(
+          link: Uri.parse('https://example.com/exam-routine.pdf'),
+        ),
+        classUnread,
+        generalRead,
+      ]);
+      return pumpApp(
+        tester,
+        const NoticesScreen(),
+        overrides: [
+          noticesRepositoryProvider.overrideWithValue(repository),
+          linkLauncherProvider.overrideWithValue(launcher ?? (_) async => true),
+        ],
+      );
+    }
+
+    testWidgets('marks the notice read at once and keeps it closed', (
+      tester,
+    ) async {
+      repository.holdSave = Completer<void>();
+      await pumpWithAttachment(tester);
+
+      await tester.tap(find.text('exam-routine.pdf'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('New'), findsOneWidget);
+      expectUnreadCount('1');
+      expect(find.text(body), findsNothing);
+
+      repository.holdSave!.complete();
+      await tester.pumpAndSettle();
+      expect(repository.markReadCalls, ['a']);
+    });
+
+    testWidgets('that fails leaves the notice unread', (tester) async {
+      await pumpWithAttachment(tester, launcher: (_) async => false);
+
+      await tester.tap(find.text('exam-routine.pdf'));
+      await tester.pumpAndSettle();
+
+      expect(find.text("Couldn't open the attachment"), findsOneWidget);
+      expectUnreadCount('2');
+      expect(repository.markReadCalls, isEmpty);
+    });
+
+    testWidgets('rolls back when the save fails, and Retry saves it', (
+      tester,
+    ) async {
+      repository.failNextSave = const NetworkFailure();
+      await pumpWithAttachment(tester);
+
+      await tester.tap(find.text('exam-routine.pdf'));
+      await tester.pumpAndSettle();
+      expectUnreadCount('2');
+      expect(find.text("Couldn't mark as read"), findsOneWidget);
+
+      await tester.tap(find.text('RETRY'));
+      await tester.pumpAndSettle();
+      expectUnreadCount('1');
+      expect(repository.markReadCalls, ['a', 'a']);
+    });
+
+    testWidgets('still marks it read if its card left the screen meanwhile', (
+      tester,
+    ) async {
+      final opening = Completer<bool>();
+      await pumpWithAttachment(tester, launcher: (_) => opening.future);
+
+      await tester.tap(find.text('exam-routine.pdf'));
+      await tester.tap(chip('Classes'));
+      await tester.pumpAndSettle();
+      expect(find.text('exam-routine.pdf'), findsNothing);
+
+      opening.complete(true);
+      await tester.pumpAndSettle();
+      expect(repository.markReadCalls, ['a']);
+      expectUnreadCount('1');
+    });
+
+    testWidgets('under Unread, the notice leaves the list', (tester) async {
+      await pumpWithAttachment(tester);
+      await tester.tap(chip('Unread'));
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.text('exam-routine.pdf'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Exam routine published'), findsNothing);
+      expect(find.text('New live class added'), findsOneWidget);
+    });
   });
 
   group('swiping', () {

@@ -164,7 +164,11 @@ class NoticeCard extends ConsumerWidget {
                 ),
                 child: Align(
                   alignment: AlignmentDirectional.centerStart,
-                  child: AttachmentChip(link: link, name: attachmentName),
+                  child: AttachmentChip(
+                    noticeId: notice.id,
+                    link: link,
+                    name: attachmentName,
+                  ),
                 ),
               ),
           ],

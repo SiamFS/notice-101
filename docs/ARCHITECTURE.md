@@ -40,7 +40,7 @@ lib/
   core/
     debug/                   "fail next load" and "fail next save"
     l10n/                    supported languages, Bangla digits
-    links/                   opens an attachment outside the app
+    links/                   opens an attachment in a panel over the app
     network/                 Dio client, connectivity check
     theme/                   light and dark themes, colour and spacing tokens
   features/notices/

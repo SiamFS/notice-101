@@ -1,13 +1,24 @@
+import 'dart:async';
+
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/links/link_launcher.dart';
+import '../view_models/notice_read_view_model.dart';
 
-/// The attached file of a notice. Tapping it opens [link] in the phone's
-/// browser or PDF viewer; it doesn't open the notice or mark it read.
+/// The attached file of a notice. Tapping it opens [link] over the app and
+/// marks the notice read, because the student has seen what it is about. The
+/// card stays as it was.
 class AttachmentChip extends ConsumerWidget {
-  const AttachmentChip({super.key, required this.link, required this.name});
+  const AttachmentChip({
+    super.key,
+    required this.noticeId,
+    required this.link,
+    required this.name,
+  });
+
+  final String noticeId;
 
   final Uri link;
 
@@ -26,8 +37,15 @@ class AttachmentChip extends ConsumerWidget {
 
   Future<void> _open(BuildContext context, WidgetRef ref) async {
     final message = context.tr('attachment.openFailed');
+    // Read before the wait: the card may have left the list by the time the
+    // link opens, and the notice should still be marked read.
+    final noticeRead = ref.read(noticeReadViewModelProvider.notifier);
     final opened = await ref.read(linkLauncherProvider)(link);
-    if (opened || !context.mounted) return;
+    if (opened) {
+      unawaited(noticeRead.markRead(noticeId));
+      return;
+    }
+    if (!context.mounted) return;
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
       ..showSnackBar(SnackBar(content: Text(message)));

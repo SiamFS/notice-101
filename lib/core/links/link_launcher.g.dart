@@ -8,19 +8,19 @@ part of 'link_launcher.dart';
 
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // ignore_for_file: type=lint, type=warning
-/// Opens links in the phone's browser or PDF viewer. A provider, so widget
+/// Opens links in a browser panel over the app. A provider, so widget
 /// tests can swap in a launcher that records links instead of opening them.
 
 @ProviderFor(linkLauncher)
 final linkLauncherProvider = LinkLauncherProvider._();
 
-/// Opens links in the phone's browser or PDF viewer. A provider, so widget
+/// Opens links in a browser panel over the app. A provider, so widget
 /// tests can swap in a launcher that records links instead of opening them.
 
 final class LinkLauncherProvider
     extends $FunctionalProvider<LinkLauncher, LinkLauncher, LinkLauncher>
     with $Provider<LinkLauncher> {
-  /// Opens links in the phone's browser or PDF viewer. A provider, so widget
+  /// Opens links in a browser panel over the app. A provider, so widget
   /// tests can swap in a launcher that records links instead of opening them.
   LinkLauncherProvider._()
     : super(
@@ -55,4 +55,4 @@ final class LinkLauncherProvider
   }
 }
 
-String _$linkLauncherHash() => r'414f3628f8cd49becbdbc29c2cefc2906121f80c';
+String _$linkLauncherHash() => r'1ba96c4b3c0993dd0c75c9cbc3399a0fb50494b2';

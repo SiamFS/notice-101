@@ -18,6 +18,7 @@ void main() {
     Locale locale = AppLocales.english,
     double textScale = 1,
     LinkLauncher? launcher,
+    FakeNoticesRepository? repository,
   }) => pumpApp(
     tester,
     Scaffold(
@@ -28,7 +29,7 @@ void main() {
     // Opening a card saves it as read, which goes through the repository.
     overrides: [
       noticesRepositoryProvider.overrideWithValue(
-        FakeNoticesRepository(feed: testFeed([notice])),
+        repository ?? FakeNoticesRepository(feed: testFeed([notice])),
       ),
       // Never the real launcher: a test must not open a browser.
       linkLauncherProvider.overrideWithValue(launcher ?? (_) async => true),
@@ -158,7 +159,7 @@ void main() {
       expect(find.byType(ActionChip), findsNothing);
     });
 
-    testWidgets('tapping it opens the link and leaves the card as it was', (
+    testWidgets('tapping it opens the link and leaves the card closed', (
       tester,
     ) async {
       final opened = <Uri>[];
@@ -175,9 +176,20 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(opened, [link]);
-      // Not opened and still unread: only opening the notice marks it read.
       expect(find.text(body), findsNothing);
-      expect(find.text('New'), findsOneWidget);
+    });
+
+    testWidgets('a notice already read sends no save when its link opens', (
+      tester,
+    ) async {
+      final notice = testNotice(link: link, isRead: true);
+      final repository = FakeNoticesRepository(feed: testFeed([notice]));
+      await pumpCard(tester, notice, repository: repository);
+
+      await tester.tap(find.text('exam-routine.pdf'));
+      await tester.pumpAndSettle();
+
+      expect(repository.markReadCalls, isEmpty);
     });
 
     testWidgets('says so when nothing on the phone can open the link', (
